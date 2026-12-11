@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>作品集</title>
+  <meta name="description" content="個人作品集與履歷" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // 套用上次選的主題，避免閃爍
+    const t = localStorage.getItem("theme");
+    if (t) document.documentElement.dataset.theme = t;
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="#top" class="brand" id="brand"></a>
+      <nav>
+        <a href="#about">關於</a>
+        <a href="#projects">作品</a>
+        <a href="#experience">學經歷</a>
+        <a href="#skills">技能與修課</a>
+        <a href="cv.html" class="btn small">CV</a>
+        <button id="theme" class="icon-btn" aria-label="切換深淺色">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="avatar" id="avatar"></div>
+      <div>
+        <p class="eyebrow" id="title"></p>
+        <h1 id="name"></h1>
+        <p class="lead" id="tagline"></p>
+        <div class="row">
+          <a href="#projects" class="btn">看作品</a>
+          <a href="cv.html" class="btn ghost">查看 / 下載 CV</a>
+        </div>
+        <div class="links" id="links"></div>
+      </div>
+    </section>
+
+    <section id="about" class="wrap section">
+      <h2>關於我</h2>
+      <div id="about-text" class="prose"></div>
+      <blockquote class="en" id="about-en" lang="en"></blockquote>
+      <div class="interests" id="interests"></div>
+    </section>
+
+    <section id="projects" class="wrap section">
+      <h2>作品</h2>
+      <div class="grid" id="project-list"></div>
+      <h3 class="sub-h">其他練習與原型</h3>
+      <ul class="mini-list" id="other-list"></ul>
+    </section>
+
+    <section id="experience" class="wrap section">
+      <h2>學歷與經歷</h2>
+      <div class="two-col">
+        <div><h3>學歷</h3><ol class="timeline" id="edu"></ol></div>
+        <div><h3>學生組織與團隊</h3><ol class="timeline" id="exp"></ol></div>
+      </div>
+    </section>
+
+    <section id="skills" class="wrap section">
+      <h2>技能與修課</h2>
+      <div id="skill-list" class="skills"></div>
+      <h3 class="sub-h">修課</h3>
+      <div id="course-list" class="skills"></div>
+      <p class="note" id="course-note"></p>
+    </section>
+
+    <section id="contact" class="wrap section contact">
+      <h2>聯絡我</h2>
+      <p>有合作、實習或任何問題，歡迎來信。</p>
+      <a class="btn" id="mail"></a>
+      <div class="links center" id="links2"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer" id="footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
