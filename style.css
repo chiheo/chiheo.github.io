@@ -232,6 +232,25 @@ body[data-page="home"] #about::before {
   margin:0 0 40px;
 }
 .storyboard figure {margin:0}
+/* Home project timeline */
+#timeline {margin-top:44px}
+.timeline-filters {display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.timeline-filters button {background:transparent;font:inherit;padding:5px 12px}
+.timeline-filters button[aria-pressed="true"] {background:var(--yellow);text-decoration:underline;text-underline-offset:4px}
+.timeline-year h4 {font:26px/1.2 var(--serif);margin:0 0 14px}
+.timeline-year h4::before {content:"";display:inline-block;width:14px;height:14px;margin-right:9px;background:var(--yellow);clip-path:polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%)}
+.timeline-year ul {list-style:none;padding:0;margin:0 0 32px}
+.timeline-year li {display:grid;grid-template-columns:minmax(200px,30%) 1fr;gap:10px;border-top:var(--rule);padding:14px 0}
+.timeline-year li[hidden] {display:none}
+.timeline-year a {display:inline-block;font:25px/1.25 var(--serif);text-decoration:underline;text-underline-offset:4px}
+.timeline-year a:hover {background:var(--yellow)}
+.timeline-year li div span {display:block;color:var(--muted);font-size:14px;margin-top:4px}
+@media(max-width:740px) {
+  .timeline-year li {grid-template-columns:1fr;gap:4px}
+}
+figure > .storyboard {margin-bottom:0}
+.results-table {margin:18px 0 24px;font-size:clamp(13px,1.3vw,16px)}
+.results-table th[scope="row"] {background:transparent;font-weight:400}
 .storyboard img,.storyboard video {
   aspect-ratio:4/3;
   object-fit:contain;

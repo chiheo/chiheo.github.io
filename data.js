@@ -30,6 +30,7 @@ window.SITE = {
     {
       featured: true, preview: "",
       slug: "pizzalab", title: "Pizzalab", category: "VR game", status: "Completed",
+      projectType: "Workshop · OpenHCI", startDate: "2026-07",
       role: "User research & VR development",
       // summary: homepage card & CV. tagline: project page only.
       summary: "In this VR game, players throw pizzas to customers, matching each order and judging how far to throw.",
@@ -75,6 +76,7 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "plantpet", title: "PlantPet", category: "Robotics", status: "In progress",
+      projectType: "Coursework · Robotics", startDate: "2026-09", endDate: "Present",
       role: "Embedded prototyping",
       summary: "A plant-care robot that explores how slow, slightly awkward movements might communicate a plant’s needs.",
       tags: ["ESP32-S3", "Wi-Fi FTM", "Infrared"],
@@ -82,14 +84,40 @@ window.SITE = {
     },
     {
       slug: "maze", title: "ML-Agents Maze", category: "Reinforcement learning", status: "Completed",
-      role: "Simulation & analysis",
-      summary: "I compared how agents navigate a maze using vectors, rays, grids, cameras and combinations of these inputs.",
-      tags: ["Unity", "ML-Agents", "PPO"],
-      sections: [["Method", "I examined how curriculum learning affected training stability and compared navigation using success rate and path efficiency."]]
+      projectType: "Research project", startDate: "2025-09", endDate: "2026-09",
+      summary: "How much of a maze does an agent need to see? We compared six ways of sensing the same environment and tested the trained agents on 200 unseen mazes.",
+      tagline: "How does an agent’s view of a maze shape the route it learns?",
+      tags: ["Unity ML-Agents", "Reinforcement Learning", "Navigation"],
+      storyboard: [
+        { image: "assets/maze/fig1a_maze_overview.png", alt: "View of the maze in Unity" },
+        { image: "assets/maze/fig1b_camera_view.png", alt: "Grayscale top-down view of a maze from the agent’s camera" }
+      ],
+      storyboardCaption: "The maze in Unity and the top-down image available to the camera agent.",
+      sections: [
+        ["Overview", "A maze looks different to an agent that sees a grayscale image and one that senses walls along a handful of rays. Our team compared six ways of representing the same environment. We wanted to know which agents learned reliably, how often they found the goal in a new maze, and how directly they got there."],
+        ["The experiment", [
+          "We extended an earlier study of vector and raycast sensors with a grid, a top-down camera, and two hybrid inputs. The hybrids combined rays with either the agent’s position or the direction of the goal.",
+          "We trained each configuration with the same PPO settings, with and without a curriculum of progressively larger mazes. Across 40 training runs per condition, the curriculum reduced variation in final reward for all six configurations."
+        ]],
+        ["Reaching the goal and finding a short route", [
+          "We selected one model per condition and tested all 12 on the same 200 unseen mazes. The camera models illustrate why we tracked two outcomes.",
+          {
+            columns: ["Camera model", "Mazes solved", "Path efficiency on solved mazes"],
+            rows: [
+              ["Trained without curriculum", "81 / 200 (40.5%)", "0.362"],
+              ["Trained with curriculum", "119 / 200 (59.5%)", "0.292"]
+            ]
+          },
+          "The curriculum-trained camera model finished 38 more mazes. Its successful routes were less direct on average. Path efficiency compares the shortest possible route with the route the agent took. A value of 1 indicates a shortest path."
+        ]],
+        ["What we would test next", "Each result above comes from one selected model. Evaluating several models per condition would show how consistently that trade-off appears across training runs."]
+      ],
+      references: [["Project repository", "https://github.com/Unity-ML-Agent-project/Unity-maze-explorer-ML-Agent"]]
     },
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "nexus", title: "neXus", category: "Physical interaction", status: "Completed",
+      projectType: "Interdisciplinary Collaboration", startDate: "2025-07", endDate: "2026-06",
       role: "Sensors & web development",
       summary: "Our interdisciplinary team combined air, mist, light, sound and heat in a multisensory installation.",
       contribution: "I worked on sensor integration and contributed to the website.",
@@ -113,8 +141,41 @@ window.SITE = {
     },
     {
       featured: true, preview: "", cover: "", alt: "",
-      slug: "ai-accessibility", title: "AI Accessibility",
-      role: "Geometry and path engine, backend & UI contributions"
+      slug: "ai-accessibility", title: "LifeTwin",
+      projectType: "Competition", startDate: "2026-11", endDate: "Present", sideProject: true,
+      role: "Geometry and path planning, backend development, and UI contributions",
+      summary: "LifeTwin simulates daily routes through a home. I worked on the geometry engine that finds tight passages and checks whether rearranging furniture improves clearance.",
+      tagline: "A home-care planning tool for exploring how daily routines fit a living space.",
+      facts: [
+        ["Competition", "2026 National AI Project Creativity Competition"],
+        ["School", "National Cheng Kung University"],
+        ["My role", "Geometry and path planning, backend development, and UI contributions"]
+      ],
+      links: [["Watch the project demo", "https://www.youtube.com/watch?v=YnkGCmpH70o"]],
+      storyboard: [
+        {
+          image: "assets/lifetwin/before.png",
+          alt: "Original floor plan with a red route and a passage marked 72 cm where 75 cm is needed",
+          caption: "Before · The original layout has a 72 cm bottleneck where the route needs 75 cm."
+        },
+        {
+          image: "assets/lifetwin/after.png",
+          alt: "Revised floor plan with a blue arrow showing the furniture moved along the kitchen wall",
+          caption: "After · The AI-proposed layout moves the furniture along the kitchen wall."
+        }
+      ],
+      sections: [
+        ["A familiar route with a different mobility aid", "Could someone still get from the bedroom to the bathroom at night if they started using a walker? LifeTwin lets families and care managers explore that question on a floor plan. They can map out a daily routine and compare the space available for someone using a cane, a walker, or a wheelchair."],
+        ["Finding the tightest point", [
+          "I worked on the geometry engine behind these simulations. For each destination, it looks for the route with the widest clearance at its narrowest point. A short route past a sofa can have a tight squeeze, while a longer route around it can leave more room. The tool marks the bottleneck on the plan and reports its width.",
+          "I contributed to the Python backend and parts of the web interface. The geometry calculations use Shapely and NumPy, and the interface lets users inspect the route in the context of their own layout."
+        ]],
+        ["Checking a proposed change", "Gemini proposes edits to specific pieces of furniture, such as rotating a table or moving a chair. The system applies each edit to the digital floor plan and runs the geometry checks again. If a proposal fails, the system returns the reason so Gemini can revise it. Families can compare the original and proposed layouts before moving anything at home."],
+        ["Prototype evaluation", [
+          "In our team’s tests, passage-width estimates had a mean error of 0.08 cm, and analysis took an average of 0.58 seconds per case.",
+          "Users calibrate the floor plan scale against actual measurements."
+        ]]
+      ]
     },
     {
       slug: "spatial-whisper", title: "Spatial Whisper", category: "Augmented reality", status: "In progress",
@@ -123,10 +184,12 @@ window.SITE = {
     },
     {
       slug: "little-universe", title: "Little Universe", category: "Interaction design", status: "In progress",
+      projectType: "Coursework · Entrepreneurship", startDate: "2026-09", sideProject: true,
       summary: "Our entrepreneurship course project explores low-pressure ways to stay in touch with friends through digital postcards and emoji."
     },
     {
       slug: "medieval", title: "Medieval", category: "Game development", status: "Playable prototype",
+      projectType: "Coursework · Game Development", startDate: "2026-08", sideProject: true,
       role: "Animal behavior, NPC interactions & HUD",
       summary: "A team-built 2D survival game with a day–night cycle, hunger, monsters and pets.",
       tags: ["Python", "Pygame"],

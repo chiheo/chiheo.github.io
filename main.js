@@ -50,7 +50,34 @@ function feature(p,i) {
       <strong>View project ↗</strong></div>
     </a></div>`;
 }
+const monthLabel = new Intl.DateTimeFormat('en-US', {month:'short',year:'numeric',timeZone:'UTC'});
+function formatDate(value) {
+  return /^\d{4}-\d{2}$/.test(value) ? monthLabel.format(new Date(value + '-01T00:00:00Z')) : value;
+}
+function renderTimeline() {
+  const dateKey = p => p.endDate === 'Present' ? p.startDate : p.endDate || p.startDate;
+  const dated = ordered.filter(p => p.startDate).sort((a,b) => dateKey(b).localeCompare(dateKey(a)));
+  const years = [...new Set(dated.map(p => dateKey(p).slice(0,4)))];
+  const hasSideProjects = dated.some(p => p.sideProject);
+  return `<section id="timeline" aria-labelledby="timeline-title">
+    <h3 class="group" id="timeline-title">Project Timeline</h3>
+    ${hasSideProjects ? `<div class="timeline-filters" role="group" aria-label="Filter project timeline">
+      <button type="button" data-filter="all" aria-pressed="true">All Projects</button>
+      <button type="button" data-filter="side" aria-pressed="false">Side Projects</button>
+    </div>` : ''}
+    ${years.map(year => `<section class="timeline-year">
+      <h4>${year}</h4>
+      <ul>${dated.filter(p => dateKey(p).slice(0,4) === year).map(p => `<li data-side="${Boolean(p.sideProject)}">
+        <span class="mono">${formatDate(p.startDate)}${p.endDate ? ' – ' + formatDate(p.endDate) : ''}</span>
+        <div><a href="${url(p)}">${p.title}</a>
+        <span>${[p.projectType, p.status].filter(Boolean).join(' · ')}</span></div>
+      </li>`).join('')}</ul>
+    </section>`).join('')}
+  </section>`;
+}
+
 function renderHome() {
+  const undated = more.filter(p => !p.startDate);
   return `<section class="hero">
     <div><h1>${S.name}<svg viewBox="0 0 470 36" aria-hidden="true"><path d="M6 26Q176 -2 461 14Q253 10 38 30" /></svg></h1>
     <p class="school">${S.major} <span>·</span> ${S.school}</p>
@@ -60,17 +87,28 @@ function renderHome() {
   <section id="projects">
     <div class="heading"><h2>Selected Work</h2><span class="mono">${ordered.length} projects</span></div>
     ${featured.length ? '<h3 class="group">Featured Projects</h3>' + featured.map(feature).join('') : ''}
-    ${more.length ? '<h3 class="group">More Explorations</h3>' : ''}
-    ${more.map((p,i)=>`<a class="entry" href="${url(p)}">
-      <small>${number(featured.length+i+1)}</small><h3>${p.title}</h3><span>${p.role || p.category || ''}</span><small>${p.status || ''}</small><i>↗</i>
+    ${ordered.some(p => p.startDate) ? renderTimeline() : ''}
+    ${undated.length ? '<h3 class="group">More Explorations</h3>' : ''}
+    ${undated.map(p=>`<a class="entry" href="${url(p)}">
+      <small>${number(ordered.indexOf(p)+1)}</small><h3>${p.title}</h3><span>${p.role || p.category || ''}</span><small>${p.status || ''}</small><i>↗</i>
     </a>`).join('')}
   </section>${profile}`;
 }
 const section = (title,body) => body ? `<section><h2>${title}</h2><div>${body}</div></section>` : '';
 const paragraph = text => maybe(text,t=>`<p>${t}</p>`);
-// A section body is a string or an array of paragraphs; "> " marks a pull quote.
-const prose = body => [].concat(body || []).map(t =>
-  t.startsWith('> ') ? `<blockquote>${t.slice(2)}</blockquote>` : paragraph(t)).join('');
+// Section bodies can interleave paragraphs, pull quotes and data tables.
+function prose(body) {
+  return [].concat(body || []).map(block => {
+    if (typeof block === 'string') {
+      return block.startsWith('> ') ? `<blockquote>${block.slice(2)}</blockquote>` : paragraph(block);
+    }
+    return `<table class="results-table">
+      <thead><tr>${block.columns.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+      <tbody>${block.rows.map(([label, ...values]) => `<tr><th scope="row">${label}</th>
+        ${values.map(value => `<td>${value}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+  }).join('');
+}
 const facts = items => `<dl class="facts">${items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const links = items => (items || []).map(([label,href])=>`<a href="${href}">${label} ↗</a>`).join('');
 function figure([cover,alt,caption]){
@@ -79,10 +117,12 @@ function figure([cover,alt,caption]){
 function storyboard(p) {
   const frames = (p.storyboard || []).filter(frame => frame.image || frame.video);
   if (!frames.length) return '';
-  return `<div class="storyboard">${frames.map(frame => `<figure>
+  return `<figure><div class="storyboard">${frames.map(frame => `<figure>
     ${frame.video ? video(frame.video, p, frame.alt || 'demo') : picture({cover: frame.image, alt: frame.alt})}
     ${maybe(frame.caption, caption => `<figcaption>${caption}</figcaption>`)}
-  </figure>`).join('')}</div>`;
+  </figure>`).join('')}</div>
+  ${maybe(p.storyboardCaption, caption => `<figcaption>${caption}</figcaption>`)}
+  </figure>`;
 }
 function renderProject() {
   const id = new URLSearchParams(location.search).get('id');
@@ -121,3 +161,19 @@ function renderCV(){
 document.body.innerHTML = header + '<main>' +
   (page==='project' ? renderProject() : page==='cv' ? renderCV() : renderHome()) +
   `</main><footer id="contact"><a href="${S.github}">© ${S.name} · GitHub ↗</a><a href="#top">Back to top ↑</a></footer>`;
+
+const timeline = document.querySelector('#timeline');
+timeline?.querySelectorAll('[data-filter]').forEach(button => {
+  button.addEventListener('click', () => {
+    timeline.querySelectorAll('[data-filter]').forEach(item => {
+      item.setAttribute('aria-pressed', String(item === button));
+    });
+    timeline.querySelectorAll('.timeline-year').forEach(year => {
+      const entries = [...year.querySelectorAll('[data-side]')];
+      entries.forEach(entry => {
+        entry.hidden = button.dataset.filter === 'side' && entry.dataset.side !== 'true';
+      });
+      year.hidden = entries.every(entry => entry.hidden);
+    });
+  });
+});
