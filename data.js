@@ -77,10 +77,37 @@ window.SITE = {
       featured: true, preview: "", cover: "", alt: "",
       slug: "plantpet", title: "PlantPet", category: "Robotics", status: "In progress",
       projectType: "Coursework · Robotics", startDate: "2026-09", endDate: "Present",
-      role: "Embedded prototyping",
-      summary: "A plant-care robot that explores how slow, slightly awkward movements might communicate a plant’s needs.",
-      tags: ["ESP32-S3", "Wi-Fi FTM", "Infrared"],
-      sections: [["Prototype tests", "Tests include ESP32-S3 peripherals, a water pump, Wi-Fi distance measurement and infrared direction sensing."]]
+      summary: "PlantPet is a mobile planter designed to seek light, return to a watering station, and greet people nearby. Our team has built the chassis and docking hardware and is testing how the parts work together.",
+      tagline: "A mobile planter that expresses a plant’s needs through movement.",
+      facts: [
+        ["Project type", "Robotics coursework"],
+        ["Team", "Team of three"],
+        ["Prototype", "Hardware prototype built · System integration in progress"]
+      ],
+      storyboard: [
+        {
+          image: "assets/plantpet/chassis.jpg",
+          alt: "Wheeled PlantPet prototype with annotations pointing to sensors",
+          caption: "The mobile planter prototype with its sensors marked."
+        },
+        {
+          image: "assets/plantpet/station.jpg",
+          alt: "Watering station prototype with a water container and V-shaped guide",
+          caption: "The separate watering station and its V-shaped guide."
+        }
+      ],
+      sections: [
+        ["Overview", "What should a plant do when someone walks past just as its soil is getting dry? We designed PlantPet around small decisions like this one. It carries a potted plant on a wheeled base. Soil moisture, light levels, and nearby movement guide when it should seek water, turn toward light, or pause to greet someone."],
+        ["Building the planter and its station", "We built a wheeled chassis with space for the pot, motors, battery, and sensors. The planter has a movable drain opening. A separate station houses a V-shaped guide that helps align the planter as it enters. The docking design pairs this guide with magnets for the final approach."],
+        ["Giving the plant time to respond", [
+          "In our control logic, dry soil takes priority over a greeting. When the plant has enough water and has been still for at least four seconds, a signal from the motion sensor can trigger a greeting. A twenty-second pause keeps the same encounter from triggering greetings repeatedly.",
+          "We also designed a rhythm for seeking light during the day. The planter turns, moves a short distance, then pauses before its next decision. That pause is part of how we want the movement to feel."
+        ]],
+        ["What we have tested", [
+          "We balanced the left and right wheel speeds, calibrated turns, and tested the chassis under load. We also tested light thresholds, soil moisture readings, and the motion sensor’s timing and range.",
+          "The next checks bring these pieces together. They include combining readings from four light sensors to guide movement, testing the station’s infrared link, and checking the drain servo, pump, and limit switch through a watering cycle."
+        ]]
+      ]
     },
     {
       slug: "maze", title: "ML-Agents Maze", category: "Reinforcement learning", status: "Completed",
