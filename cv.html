@@ -1,75 +1,15 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CV</title>
-  <style>
-    :root { --accent: #2563eb; --muted: #57534e; --line: #e7e5e4;
-      font-family: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
-    body { margin: 0; background: #f5f5f4; color: #1c1917; line-height: 1.6; }
-    .toolbar { max-width: 210mm; margin: 24px auto 12px; display: flex; justify-content: space-between; padding: 0 8px; }
-    .toolbar a { color: var(--accent); text-decoration: none; }
-    .toolbar button { background: var(--accent); color: #fff; border: 0; padding: 8px 18px; border-radius: 999px; font-weight: 600; cursor: pointer; }
-    .page { background: #fff; max-width: 210mm; min-height: 297mm; margin: 0 auto 40px; padding: 18mm 18mm; box-shadow: 0 4px 24px rgb(0 0 0 / .08); }
-    header { border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px; }
-    h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
-    h1 small { font-size: 13pt; color: var(--muted); font-weight: 500; margin-left: 8px; }
-    .sub { color: var(--accent); font-weight: 600; margin: 4px 0; }
-    .contact { font-size: 9.5pt; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
-    .contact a { color: inherit; }
-    h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin: 18px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
-    .item { display: grid; grid-template-columns: 1fr auto; margin-bottom: 8px; font-size: 10pt; }
-    .item strong { font-size: 10.5pt; }
-    .item .when { color: var(--muted); font-size: 9.5pt; white-space: nowrap; }
-    .item p { grid-column: 1 / -1; margin: 0; color: var(--muted); }
-    .item em { font-style: normal; color: #1c1917; font-size: 9.5pt; }
-    .item { break-inside: avoid; }
-    .skills { font-size: 10pt; margin: 0; }
-    .skills dt { font-weight: 600; float: left; width: 7.5em; }
-    .skills dd { margin: 0 0 4px 7.5em; color: var(--muted); }
-    @media print {
-      @page { size: A4; margin: 0; }
-      body { background: #fff; }
-      .toolbar { display: none; }
-      .page { box-shadow: none; margin: 0; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yu-Yi Wei · Portfolio</title>
+  <meta name="description" content="Yu-Yi Wei’s portfolio of human–computer interaction and robotics projects at National Cheng Kung University.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="main.js"></script>
 </head>
-<body>
-  <div class="toolbar">
-    <a href="index.html">← 回作品集</a>
-    <button onclick="print()">下載 PDF（列印 → 另存為 PDF）</button>
-  </div>
-  <div class="page" id="cv"></div>
-
-  <script src="data.js"></script>
-  <script>
-    const S = window.SITE;
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const items = (list) => list.map((i) =>
-      `<div class="item"><strong>${esc(i.what)}</strong><span class="when">${esc(i.when || "")}</span><p>${esc(i.detail)}</p></div>`).join("");
-    document.title = `${S.name} - CV`;
-    document.getElementById("cv").innerHTML = `
-      <header>
-        <h1>${esc(S.name)}${S.nameEn ? `<small>${esc(S.nameEn)}</small>` : ""}</h1>
-        <p class="sub">${esc(S.title)}</p>
-        <div class="contact">
-          <span>${esc(S.location)}</span>
-          ${S.email ? `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>` : ""}
-          ${S.links.map((l) => `<a href="${esc(l.url)}">${esc(l.url.replace(/^https?:\/\//, ""))}</a>`).join("")}
-        </div>
-      </header>
-      <h2>簡介</h2>
-      <p style="font-size:10pt;margin:0">${S.about.map(esc).join(" ")}</p>
-      <h2>學歷</h2>${items(S.education)}
-      <h2>研究與實習方向</h2>
-      <dl class="skills">${(S.interests || []).map((i) => `<dt>${esc(i.label)}</dt><dd>${esc(i.text)}</dd>`).join("")}</dl>
-      <h2>專案</h2>
-      ${S.projects.filter((p) => p.cv).map((p) => `<div class="item"><strong>${esc(p.title)}</strong><span class="when">${p.tags.map(esc).join(" · ")}</span><p>${esc(p.desc)}${p.status ? `<br><em>${esc(p.status)}</em>` : ""}</p></div>`).join("")}
-      <h2>學生組織與團隊</h2>${items(S.experience)}
-      <h2>技能</h2>
-      <dl class="skills">${S.skills.map((g) => `<dt>${esc(g.group)}</dt><dd>${g.items.map(esc).join("、")}</dd>`).join("")}</dl>`;
-  </script>
+<body data-page="cv">
+  <noscript>Please enable JavaScript to view this portfolio.</noscript>
 </body>
 </html>
