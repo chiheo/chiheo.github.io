@@ -55,7 +55,7 @@ function renderHome() {
     <div><h1>${S.name}<svg viewBox="0 0 470 36" aria-hidden="true"><path d="M6 26Q176 -2 461 14Q253 10 38 30" /></svg></h1>
     <p class="school">${S.major} <span>·</span> ${S.school}</p>
     ${S.intro.map(text => `<p class="intro">${text}</p>`).join('')}</div>
-    <img src="${S.portrait}" alt="${S.portraitAlt}">
+    <img class="hero-panel" src="${S.portrait}" alt="${S.portraitAlt}" width="640" height="420">
   </section>
   <section id="projects">
     <div class="heading"><h2>Selected Work</h2><span class="mono">${ordered.length} projects</span></div>
@@ -76,6 +76,14 @@ const links = items => (items || []).map(([label,href])=>`<a href="${href}">${la
 function figure([cover,alt,caption]){
   return maybe(cover,()=>`<figure>${picture({cover,alt})}${maybe(caption,c=>`<figcaption>${c}</figcaption>`)}</figure>`);
 }
+function storyboard(p) {
+  const frames = (p.storyboard || []).filter(frame => frame.image || frame.video);
+  if (!frames.length) return '';
+  return `<div class="storyboard">${frames.map(frame => `<figure>
+    ${frame.video ? video(frame.video, p, frame.alt || 'demo') : picture({cover: frame.image, alt: frame.alt})}
+    ${maybe(frame.caption, caption => `<figcaption>${caption}</figcaption>`)}
+  </figure>`).join('')}</div>`;
+}
 function renderProject() {
   const id = new URLSearchParams(location.search).get('id');
   const p = ordered.find(item=>item.slug.toLowerCase()===(id || '').toLowerCase());
@@ -84,13 +92,16 @@ function renderProject() {
   const next = ordered[(ordered.indexOf(p)+1)%ordered.length];
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
-  return `<article><a href="index.html#projects">← All work</a>
+  return `<article class="${p.slug === 'nexus' ? 'nexus-study' : ''}"><a href="index.html#projects">← All work</a>
+    <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
+    </div>
     <div class="spread">${picture(p)}<div>
     ${p.facts?.length ? facts(p.facts) : maybe(p.contribution || p.role, role=>`<h2>My role</h2><p>${role}</p>`)}
     ${maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`)}
     ${maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
     </div></div>
+    ${storyboard(p)}
     ${section('Demo Video',maybe(demo,src=>video(src,p,'demo')))}
     ${section('Research Question',paragraph(p.question))}
     ${(p.sections || []).map(([title,body,...img])=>section(title,prose(body)+figure(img))).join('')}

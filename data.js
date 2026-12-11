@@ -17,8 +17,8 @@ window.SITE = {
     "I enjoy learning by making, exchanging ideas with people from different backgrounds, and discovering unexpected possibilities along the way."
   ],
   cvAbout: "I’m from Su’ao, Yilan, Taiwan. I like connecting code, sensors, and physical devices to build prototypes people can try for themselves. My projects span VR, embedded prototyping, and learning-based navigation.",
-  portrait: "cat.svg",
-  portraitAlt: "A cat taking notes in an open notebook",
+  portrait: "wiring.svg",
+  portraitAlt: "",
   education: "B.S. expected June 2028 · Tainan, Taiwan",
   experience: "Vice President and Head of Public Relations, Engineering Science Student Association. Deputy Coordinator, Engineering Science Camp.",
   skills: "Python, C, C#, Unity, Pygame, ESP32-S3, ESP8266, 8051, user interviews and prototype iteration.",
@@ -93,7 +93,23 @@ window.SITE = {
       role: "Sensors & web development",
       summary: "Our interdisciplinary team combined air, mist, light, sound and heat in a multisensory installation.",
       contribution: "I worked on sensor integration and contributed to the website.",
-      tags: ["ESP8266", "Multisensory interaction"]
+      tagline: "A modular multisensory exhibit for outdoor products",
+      // Add approved frames in order: { image or video, alt, caption }.
+      storyboard: [],
+      facts: [
+        ["My role", "Sensor integration & web interface support"],
+        ["Team", "Four industrial designers and two engineering students"],
+        ["Project dates", "July 2025 – June 2026"]
+      ],
+      sections: [
+        ["Overview", "How do you give someone a feel for a cooling jacket inside a trade show booth? In one scenario we designed, an exhibitor can adjust airflow and temperature around the jacket. For outdoor glasses, the same booth can pair wind with changing light."],
+        ["Designing for a temporary booth", "Our team interviewed three exhibition-related companies and surveyed 23 brands. Exhibitors wanted to offer visitors a more immersive experience, but floor space, setup time, and staffing shaped what they could install. Taking a booth apart also raised a practical question about which parts could be used at the next show."],
+        ["A kit of five sensory modules", "We built a prototype with five modules for light, sound, wind, heat, and mist. An exhibitor can attach a module to the booth, point it toward the product, and adjust its output through a web interface. Repositioning the modules lets the same hardware serve a different product or booth layout."],
+        ["My engineering contribution", [
+          "I worked with the industrial design team and another engineering student on the exhibition prototype. My work focused on the sensors, with circuit work and ESP8266 Wi-Fi integration. I also helped with the web interface and took part in discussions about where visitors would stand and how they would experience the wind.",
+          "Those conversations changed how I thought about placement. The direction of a module mattered as much as the setting on the screen. Both shaped what a visitor standing in front of the product would feel."
+        ]]
+      ]
     },
     {
       featured: true, preview: "", cover: "", alt: "",
