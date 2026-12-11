@@ -4,9 +4,11 @@ const home = page === 'home' ? '' : 'index.html';
 const url = p => 'project.html?id=' + encodeURIComponent(p.slug);
 const number = i => String(i).padStart(2, '0');
 const maybe = (value, render) => value ? render(value) : '';
-const picture = p => maybe(p.cover, src => `<img class="cover" src="${src}" alt="${p.alt || ''}">`);
+// lazy: images below the first screen load only when scrolled near
+const picture = (p, lazy) => maybe(p.cover, src =>
+  `<img class="cover" src="${src}" alt="${p.alt || ''}" decoding="async"${lazy ? ' loading="lazy"' : ''}>`);
 const meta = p => [p.category,p.status].filter(Boolean).join(' &nbsp; / &nbsp; ');
-const header = `<header id="top">
+const header = `<a class="skip" href="#main">Skip to content</a><header id="top">
   <a class="brand" href="${home || '#top'}">
     <svg width="35" height="39" viewBox="0 0 36 40" aria-hidden="true">
       <g transform="rotate(-9 18 20)" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -40,7 +42,7 @@ function video(src,p,label) {
 }
 function feature(p,i) {
   const media = p.preview ? video(p.preview,p,'preview') :
-    maybe(p.cover,()=>`<a href="${url(p)}" aria-label="View ${p.title}">${picture(p)}</a>`);
+    maybe(p.cover,()=>`<a href="${url(p)}" aria-label="View ${p.title}">${picture(p, i > 0)}</a>`);
   return `<div class="feature ${media ? '' : 'text-only'}">${media}
     <a class="description" href="${url(p)}">
       <div><small>${[number(i+1),meta(p)].filter(Boolean).join(' &nbsp; / &nbsp; ')}</small>
@@ -82,7 +84,7 @@ function renderHome() {
     <div><h1>${S.name}<svg viewBox="0 0 470 36" aria-hidden="true"><path d="M6 26Q176 -2 461 14Q253 10 38 30" /></svg></h1>
     <p class="school">${S.major} <span>·</span> ${S.school}</p>
     ${S.intro.map(text => `<p class="intro">${text}</p>`).join('')}</div>
-    <img class="hero-panel" src="${S.portrait}" alt="${S.portraitAlt}" width="640" height="420">
+    <img class="hero-panel" src="${S.portrait}" alt="${S.portraitAlt}" width="640" height="420" fetchpriority="high">
   </section>
   <section id="projects">
     <div class="heading"><h2>Selected Work</h2><span class="mono">${ordered.length} projects</span></div>
@@ -112,13 +114,13 @@ function prose(body) {
 const facts = items => `<dl class="facts">${items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const links = items => (items || []).map(([label,href])=>`<a href="${href}">${label} ↗</a>`).join('');
 function figure([cover,alt,caption]){
-  return maybe(cover,()=>`<figure>${picture({cover,alt})}${maybe(caption,c=>`<figcaption>${c}</figcaption>`)}</figure>`);
+  return maybe(cover,()=>`<figure>${picture({cover,alt}, true)}${maybe(caption,c=>`<figcaption>${c}</figcaption>`)}</figure>`);
 }
 function storyboard(p) {
   const frames = (p.storyboard || []).filter(frame => frame.image || frame.video);
   if (!frames.length) return '';
   return `<figure><div class="storyboard">${frames.map(frame => `<figure>
-    ${frame.video ? video(frame.video, p, frame.alt || 'demo') : picture({cover: frame.image, alt: frame.alt})}
+    ${frame.video ? video(frame.video, p, frame.alt || 'demo') : picture({cover: frame.image, alt: frame.alt}, true)}
     ${maybe(frame.caption, caption => `<figcaption>${caption}</figcaption>`)}
   </figure>`).join('')}</div>
   ${maybe(p.storyboardCaption, caption => `<figcaption>${caption}</figcaption>`)}
@@ -158,7 +160,7 @@ function renderCV(){
   return `<article><button onclick="window.print()">Print / Save PDF</button><h1>${S.name}</h1>${profile}<h2>Projects</h2>
     ${ordered.map(p=>`<h3><a href="${url(p)}">${p.title}</a></h3><p>${p.summary || ""} ${p.contribution || p.role || ''}</p>`).join('')}</article>`;
 }
-document.body.innerHTML = header + '<main>' +
+document.body.innerHTML = header + '<main id="main" tabindex="-1">' +
   (page==='project' ? renderProject() : page==='cv' ? renderCV() : renderHome()) +
   `</main><footer id="contact"><a href="${S.github}">© ${S.name} · GitHub ↗</a><a href="#top">Back to top ↑</a></footer>`;
 
