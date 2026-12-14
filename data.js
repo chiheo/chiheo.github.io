@@ -157,21 +157,58 @@ window.SITE = {
       role: "Sensors & web development",
       summary: "Our interdisciplinary team combined air, mist, light, sound and heat in a multisensory installation.",
       contribution: "I worked on sensor integration and contributed to the website.",
-      tagline: "A modular multisensory exhibit for outdoor products",
-      // Add approved frames in order: { image or video, alt, caption }.
-      storyboard: [],
+      editorial: true,
+      tagline: "Bringing the Outdoors In",
+      deck: "A modular multisensory exhibition system.",
+      heroFigure: ["assets/nexus/nexus-hero.webp", "Five cylindrical sensory units on stepped display stands beside the neXus logo", "Product rendering of the five modular sensory units."],
       facts: [
-        ["My role", "Sensor integration & web interface support"],
-        ["Team", "Four industrial designers and two engineering students"],
-        ["Project dates", "July 2025 – June 2026"]
+        ["Timeline", "Jul 2025 – Jun 2026"],
+        ["Role", "Hardware & Software Development"],
+        ["Team", "4 Designers, 2 Engineering Collaborators"],
+        ["Tools", "ESP8266 · Wi-Fi · Electronic Circuits · Web Development"]
       ],
       sections: [
-        ["Overview", "How do you give someone a feel for a cooling jacket inside a trade show booth? In one scenario we designed, an exhibitor can adjust airflow and temperature around the jacket. For outdoor glasses, the same booth can pair wind with changing light."],
-        ["Designing for a temporary booth", "Our team interviewed three exhibition-related companies and surveyed 23 brands. Exhibitors wanted to offer visitors a more immersive experience, but floor space, setup time, and staffing shaped what they could install. Taking a booth apart also raised a practical question about which parts could be used at the next show."],
-        ["A kit of five sensory modules", "We built a prototype with five modules for light, sound, wind, heat, and mist. An exhibitor can attach a module to the booth, point it toward the product, and adjust its output through a web interface. Repositioning the modules lets the same hardware serve a different product or booth layout."],
-        ["My engineering contribution", [
-          "I worked with the industrial design team and another engineering student on the exhibition prototype. My work focused on the sensors, with circuit work and ESP8266 Wi-Fi integration. I also helped with the web interface and took part in discussions about where visitors would stand and how they would experience the wind.",
-          "Those conversations changed how I thought about placement. The direction of a module mattered as much as the setting on the screen. Both shaped what a visitor standing in front of the product would feel."
+        ["Overview", [
+          "neXus brings outdoor experiences into indoor exhibitions through five modular sensory elements: light, sound, wind, mist, and heat. These modules can be freely arranged and controlled to recreate environmental conditions for different product scenarios.",
+          "I joined the project out of curiosity after seeing an open call for engineering collaborators from industrial design students.",
+          {youtube: ["Experience neXus", "https://youtu.be/7GYz3Rosn7U", "Bringing outdoor sensory experiences into indoor exhibitions."]}
+        ]],
+        ["Design Question", ["> How might we make immersive experiences easier to deploy while making exhibition systems more reusable and adaptable?"]],
+        ["My Contribution", [{list: [
+          "Developed the light, wind, and mist modules, including component selection, circuit design, wiring, firmware development, and testing.",
+          "Implemented Wi-Fi-based module control using ESP8266 microcontrollers.",
+          "Collaborated on the web interface implementation, focusing on translating the designers' UI into a functional interface.",
+          "Adapted power configurations and circuit layouts to fit the product enclosures."
+        ]}]],
+        ["From Interface to Physical Experience", [
+          "Each sensory module has its own ESP8266 microcontroller and is controlled through its IP address over Wi-Fi. A unified web interface allows users to adjust and combine different sensory outputs in real time.",
+          {architecture: [
+            ["Light", "Brightness · RGB Color · Color Temperature"],
+            ["Wind", "Fan Speed"],
+            ["Mist", "On / Off"],
+            ["Sound"],
+            ["Heat"]
+          ]},
+          {youtube: ["From Digital Control to Physical Output", "https://youtube.com/shorts/8y3D0Uu9DdA", "Real-time control of the physical sensory modules."]},
+          {youtube: ["Interface Design", "https://youtu.be/G5TC6oxMq54", "The team's interface design presentation."]}
+        ]],
+        ["Beyond a Working Circuit", [
+          "As we moved from early prototypes toward exhibition-ready modules, we replaced the initial rechargeable power setups with external power supplies and voltage regulators.",
+          "Limited enclosure space and aesthetic requirements often meant that changing one component required reconsidering the entire circuit layout. The mist module was particularly challenging, as its internal layout needed to accommodate both water and electronics.",
+          {figure: ["assets/nexus/nexus-hardware.webp", "Close-up of wiring and electronics inside a compact prototype module enclosure", "Hardware prototyping and circuit integration within a compact module enclosure."], narrow: true}
+        ]],
+        ["Outcome", [
+          "All five sensory modules were successfully integrated into a working system and could be controlled through the web interface.",
+          {list: ["Exhibited at the Young Designers' Exhibition.", "Semi-finalist, 23rd Y.S. Awards."]}
+        ]],
+        ["Reflection", [
+          "This was my first extended collaboration with industrial design students. I was impressed by how thoroughly they developed their concepts and refined even the smallest visual details.",
+          "It encouraged me to look beyond whether a circuit worked and consider how engineering decisions could support the overall experience. I enjoyed seeing how different ways of thinking came together in a physical product."
+        ], "assets/nexus/nexus-team.webp", "All six team members in front of the completed neXus exhibition installation", "Our cross-disciplinary team with the completed neXus installation."],
+        ["Team Credits", [
+          "<b>Industrial Design:</b> Pin-Yi Lin, Yu-Hsuan Chen, Ying-Ju Yu, Ying-Chi Lo",
+          "<b>Engineering:</b> Li-Cheng Tseng, <b>Yu-Yi Wei</b>",
+          "Product renderings and interface design materials are credited to the neXus team."
         ]]
       ]
     },

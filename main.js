@@ -173,7 +173,10 @@ function prose(body) {
     if (typeof block === 'string') {
       return block.startsWith('> ') ? `<blockquote>${block.slice(2)}</blockquote>` : paragraph(block);
     }
-    if (block.figure) return figure(block.figure);
+    if (block.figure) return figure(block.figure, block.narrow ? 'study-portrait' : '');
+    if (block.list) return `<ul>${block.list.map(item => `<li>${item}</li>`).join('')}</ul>`;
+    if (block.youtube) return youtubeLink(block.youtube);
+    if (block.architecture) return architectureFigure(block.architecture);
     return `<table class="results-table">
       <thead><tr>${block.columns.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
       <tbody>${block.rows.map(([label, ...values]) => `<tr><th scope="row">${label}</th>
@@ -183,8 +186,31 @@ function prose(body) {
 }
 const facts = items => `<dl class="facts">${items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const links = items => (items || []).map(([label,href])=>`<a href="${href}">${label} ↗</a>`).join('');
-function figure([cover,alt,caption]){
-  return maybe(cover,()=>`<figure>${picture({cover,alt}, true)}${maybe(caption,c=>`<figcaption>${c}</figcaption>`)}</figure>`);
+function figure([cover,alt,caption], className = ''){
+  return maybe(cover,()=>`<figure class="${className}">${picture({cover,alt}, true)}${maybe(caption,c=>`<figcaption>${c}</figcaption>`)}</figure>`);
+}
+function youtubeLink([title,link,caption]) {
+  return `<div class="study-video">
+    <h3>${title}</h3>
+    <p>${caption}</p>
+    <a href="${link}" aria-label="Watch ${title} on YouTube">Watch on YouTube ↗</a>
+  </div>`;
+}
+function architectureFigure(modules) {
+  return `<figure class="nexus-architecture">
+    <h3>System architecture</h3>
+    <div class="architecture-flow">
+      <div>Web Control Interface</div><span aria-hidden="true">↓</span>
+      <div>Wi-Fi / IP Control</div><span aria-hidden="true">↓</span>
+      <ul aria-label="Independently controlled sensory modules">
+        ${modules.map(([name, controls]) => `<li class="${controls ? 'developed-module' : ''}">
+          <b>${name}</b><span>ESP8266</span>
+          ${maybe(controls, text => `<span>${text}</span><span class="module-credit">Module I developed</span>`)}
+        </li>`).join('')}
+      </ul>
+    </div>
+    <figcaption>Wi-Fi-based control architecture, highlighting the three modules I developed.</figcaption>
+  </figure>`;
 }
 function storyboard(p) {
   const frames = (p.storyboard || []).filter(frame => frame.image || frame.video);
@@ -205,10 +231,10 @@ function renderProject() {
   const next = recommendations[(recommendations.indexOf(p)+1)%recommendations.length];
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
-  return `<article class="${p.roleItems ? 'editorial-study' : p.slug === 'nexus' ? 'nexus-study' : ''}"><a href="index.html#projects">← All work</a>
+  return `<article class="${p.editorial ? 'editorial-study nexus-portfolio' : p.roleItems ? 'editorial-study' : ''}"><a href="index.html#projects">← All work</a>
     <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
-    ${p.roleItems ? paragraph(p.summary) : ''}
+    ${paragraph(p.deck || (p.roleItems ? p.summary : ''))}
     </div>
     ${maybe(p.heroFigure, img => `<div class="study-hero">${figure(img)}</div>`)}
     <div class="spread">${picture(p)}<div>
