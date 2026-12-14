@@ -61,7 +61,15 @@ const monthIndex = date => Number(date.slice(0,4)) * 12 + Number(date.slice(5,7)
 const monthDate = index => new Date(Date.UTC(Math.floor(index / 12), index % 12, 1));
 const isMonth = date => /^\d{4}-(0[1-9]|1[0-2])$/.test(date);
 const showDate = date => isMonth(date) ? dateLabel.format(monthDate(monthIndex(date))) : date;
-const thumbnail = p => p.cover ? p : {cover:p.storyboard?.find(frame => frame.image)?.image, alt:p.storyboard?.find(frame => frame.image)?.alt};
+function thumbnail(project) {
+  if (project.cover) return project;
+  if (project.heroFigure) {
+    const [cover, alt] = project.heroFigure;
+    return {cover, alt};
+  }
+  const frame = project.storyboard?.find(item => item.image);
+  return {cover:frame?.image, alt:frame?.alt};
+}
 const now = new Date();
 const currentMonth = now.getFullYear() * 12 + now.getMonth();
 
@@ -92,16 +100,15 @@ function renderJourney() {
     const field = journeyFields.find(field => field.projects.includes(p.slug));
     const left = percent(first);
     const right = percent(end + 1);
-    const alignEnd = left > 65;
     const title = p.slug === 'pizzalab' ? 'OpenHCI · Pizzalab' : p.title;
     const date = showDate(p.startDate) + (p.endDate && p.startDate !== p.endDate ? ' – ' + showDate(p.endDate) : '');
     const content = `<span class="journey-brush" aria-hidden="true"></span>
-      <span class="journey-name">${p.event ? '<span class="journey-star" aria-hidden="true">✦</span>' : ''}<b>${title}</b>
+      <span class="journey-name">${p.event ? '<span class="journey-diamond" aria-hidden="true"></span>' : ''}<b>${title}</b>
         ${ongoing ? '<small class="journey-progress">In progress</small>' : ''}
       </span>
       <span class="journey-date">${date}${p.context ? ' · ' + p.context : ''}</span>`;
     const project = homeProjects.find(project => project.slug === p.slug);
-    const classes = ['journey-row', alignEnd && 'align-end', p.event && 'journey-event', ongoing && 'journey-ongoing'].filter(Boolean).join(' ');
+    const classes = ['journey-row', p.event && 'journey-event', ongoing && 'journey-ongoing'].filter(Boolean).join(' ');
     return `<li style="--tone:var(--journey-${field.color});--start:${left}%;--end:${right}%">
       ${project ? `<a class="${classes}" href="${url(project)}">${content}</a>` : `<div class="${classes}">${content}</div>`}
     </li>`;
@@ -115,10 +122,13 @@ function renderJourney() {
     ${visibleFields.length ? `<ul class="journey-legend" aria-label="Project fields">${visibleFields.map(field =>
       `<li><span aria-hidden="true" style="--tone:var(--journey-${field.color})"></span>${field.label}</li>`).join('')}</ul>` : ''}
     <div class="journey-reflection">
-      <h3>How It All Came Together <span aria-hidden="true">✦</span></h3>
+      <div class="reflection-copy">
+      <h3>How It All Came Together</h3>
       <p class="reflection-opening">Looking back, I can see how these different experiences <mark>shaped who I am today</mark>.</p>
       <p>Somewhere along the way, I discovered a softer side of myself as an engineering student. I love figuring out how things work. I also find myself wondering what people notice, how they feel, and which small details stay with them.</p>
       <p>In design thinking workshops, I practiced listening before jumping to a solution. At OpenHCI, I got to bring those conversations into a VR game I helped build. That back-and-forth between listening and making is what drew me to human-computer interaction.</p>
+      </div>
+      <div class="reflection-stars" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
   </section>`;
 }
@@ -134,12 +144,12 @@ function renderHome() {
       ${contacts}
     </div>
     <figure class="home-portrait"><img src="${portrait}" alt="${portraitAlt}" fetchpriority="high">
-      <span class="portrait-star" aria-hidden="true">✦</span><span class="portrait-star-small" aria-hidden="true">✧</span>
+      <span class="portrait-star" aria-hidden="true"></span>
     </figure>
   </section>
   ${renderJourney()}
   <section id="projects" class="home-section">
-    <h2>Projects</h2>
+    <h2><span class="offset-title">Projects</span></h2>
     <div class="home-projects">${homeProjects.map(p => {
       const media = thumbnail(p);
       return `<a class="home-project" href="${url(p)}">
@@ -155,7 +165,7 @@ function renderHome() {
     }).join('')}</div>
   </section>`;
 }
-const section = (title,body) => body ? `<section><h2>${title}</h2><div>${body}</div></section>` : '';
+const section = (title,body) => body ? `<section><h2>${title === 'Overview' ? '<span class="offset-title">Project Overview</span>' : title}</h2><div>${body}</div></section>` : '';
 const paragraph = text => maybe(text,t=>`<p>${t}</p>`);
 // Section bodies can interleave paragraphs, pull quotes and data tables.
 function prose(body) {
@@ -163,6 +173,7 @@ function prose(body) {
     if (typeof block === 'string') {
       return block.startsWith('> ') ? `<blockquote>${block.slice(2)}</blockquote>` : paragraph(block);
     }
+    if (block.figure) return figure(block.figure);
     return `<table class="results-table">
       <thead><tr>${block.columns.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
       <tbody>${block.rows.map(([label, ...values]) => `<tr><th scope="row">${label}</th>
@@ -194,19 +205,22 @@ function renderProject() {
   const next = recommendations[(recommendations.indexOf(p)+1)%recommendations.length];
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
-  return `<article class="${p.slug === 'nexus' ? 'nexus-study' : ''}"><a href="index.html#projects">← All work</a>
+  return `<article class="${p.roleItems ? 'editorial-study' : p.slug === 'nexus' ? 'nexus-study' : ''}"><a href="index.html#projects">← All work</a>
     <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
+    ${p.roleItems ? paragraph(p.summary) : ''}
     </div>
+    ${maybe(p.heroFigure, img => `<div class="study-hero">${figure(img)}</div>`)}
     <div class="spread">${picture(p)}<div>
     ${p.facts?.length ? facts(p.facts) : maybe(p.contribution || p.role, role=>`<h2>My role</h2><p>${role}</p>`)}
     ${maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`)}
     ${maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
     </div></div>
-    ${storyboard(p)}
+    ${maybe(p.roleItems?.length,()=>section('My Role',`<ul>${p.roleItems.map(role=>`<li>${role}</li>`).join('')}</ul>`))}
+    ${p.storyboardSection ? '' : storyboard(p)}
     ${section('Demo Video',maybe(demo,src=>video(src,p,'demo')))}
     ${section('Research Question',paragraph(p.question))}
-    ${(p.sections || []).map(([title,body,...img])=>section(title,prose(body)+figure(img))).join('')}
+    ${(p.sections || []).map(([title,body,...img])=>section(title,prose(body)+figure(img)+(title === p.storyboardSection ? storyboard(p) : ''))).join('')}
     ${section('Design decisions',maybe(rows,()=>`<table><thead><tr><th>Insight</th><th>Design Response</th></tr></thead><tbody>${rows}</tbody></table>`))}
     ${section('Figures',(p.figures || []).map(figure).join(''))}
     ${section('Technical Architecture',paragraph(p.architecture))}
