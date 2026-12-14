@@ -51,7 +51,6 @@ const journeyFields = [
   {color:'lavender', label:'Workshops & Community', projects:['design-thinking-i', 'design-thinking-ii', 'taichi-volunteer']}
 ];
 const journeyExperiences = [
-  {slug:'woodworking', title:'Woodworking', startDate:'2025-09', endDate:'2026-01'},
   {slug:'design-thinking-i', title:'Design Thinking I', startDate:'2026-01', event:true, context:'Discovery & Insights'},
   {slug:'design-thinking-ii', title:'Design Thinking II', startDate:'2026-05', event:true, context:'Ideation & Development'},
   {slug:'taichi-volunteer', title:'TAICHI Volunteer', startDate:'2026-08', event:true}
@@ -74,7 +73,7 @@ const now = new Date();
 const currentMonth = now.getFullYear() * 12 + now.getMonth();
 
 function renderJourney() {
-  const entries = [...homeProjects.filter(p => p.slug !== 'woodworking'), ...journeyExperiences];
+  const entries = [...homeProjects, ...journeyExperiences];
   const items = entries.filter(p => isMonth(p.startDate) && (!p.endDate || p.endDate === 'Present' || isMonth(p.endDate))).map(p => ({
     project:p, start:monthIndex(p.startDate), end:p.endDate === 'Present' ? Math.max(currentMonth,monthIndex(p.startDate)) : monthIndex(p.endDate || p.startDate)
   })).filter(item => item.end >= item.start).sort((a,b) => a.start - b.start || a.end - b.end);
@@ -173,7 +172,14 @@ function prose(body) {
     if (typeof block === 'string') {
       return block.startsWith('> ') ? `<blockquote>${block.slice(2)}</blockquote>` : paragraph(block);
     }
-    if (block.figure) return figure(block.figure, block.narrow ? 'study-portrait' : '');
+    if (block.figure) return figure(block.figure, block.narrow ? 'study-portrait' : '', {enlarge: block.enlarge});
+    if (block.blocks) return `<div class="${block.group || ''}">
+      ${maybe(block.heading, title => `<h3>${title}</h3>`)}${prose(block.blocks)}</div>`;
+    if (block.projectLink) {
+      const project = ordered.find(item => item.slug === block.projectLink);
+      return maybe(project, item => `<div class="related-project"><h3>${item.title}</h3>
+        ${paragraph(block.text)}<a href="${url(item)}">${block.label}</a></div>`);
+    }
     if (block.list) return `<ul>${block.list.map(item => `<li>${item}</li>`).join('')}</ul>`;
     if (block.youtube) return youtubeLink(block.youtube);
     if (block.architecture) return architectureFigure(block.architecture);
@@ -186,8 +192,12 @@ function prose(body) {
 }
 const facts = items => `<dl class="facts">${items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const links = items => (items || []).map(([label,href])=>`<a href="${href}">${label} ↗</a>`).join('');
-function figure([cover,alt,caption], className = ''){
-  return maybe(cover,()=>`<figure class="${className}">${picture({cover,alt}, true)}${maybe(caption,c=>`<figcaption>${c}</figcaption>`)}</figure>`);
+function figure([cover,alt,caption], className = '', {enlarge, eager} = {}){
+  return maybe(cover, () => {
+    const image = picture({cover,alt}, !eager);
+    const media = enlarge ? `<a href="${cover}" aria-label="Enlarge: ${alt}">${image}</a>` : image;
+    return `<figure class="${className}">${media}${maybe(caption,c=>`<figcaption>${c}</figcaption>`)}</figure>`;
+  });
 }
 function youtubeLink([title,link,caption]) {
   return `<div class="study-video">
@@ -227,16 +237,17 @@ function renderProject() {
   const p = ordered.find(item=>item.slug.toLowerCase()===(id || '').toLowerCase());
   if(!p) return '<h2>Project not found</h2><a href="index.html#projects">← All work</a>';
   document.title = p.title + ' · ' + S.name;
-  const recommendations = ordered.filter(project => homeProjects.includes(project));
+  const recommendations = ordered.filter(project => homeProjects.includes(project) && !project.customEnding);
   const next = recommendations[(recommendations.indexOf(p)+1)%recommendations.length];
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
-  return `<article class="${p.editorial ? 'editorial-study nexus-portfolio' : p.roleItems ? 'editorial-study' : ''}"><a href="index.html#projects">← All work</a>
+  const studyClass = p.caseStudyClass ? `editorial-study ${p.caseStudyClass}` : p.editorial ? 'editorial-study nexus-portfolio' : p.roleItems ? 'editorial-study' : '';
+  return `<article class="${studyClass}"><a href="index.html#projects">← All work</a>
     <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
     ${paragraph(p.deck || (p.roleItems ? p.summary : ''))}
     </div>
-    ${maybe(p.heroFigure, img => `<div class="study-hero">${figure(img)}</div>`)}
+    ${maybe(p.heroFigure, img => `<div class="study-hero">${figure(img, '', {eager: Boolean(p.caseStudyClass)})}</div>`)}
     <div class="spread">${picture(p)}<div>
     ${p.facts?.length ? facts(p.facts) : maybe(p.contribution || p.role, role=>`<h2>My role</h2><p>${role}</p>`)}
     ${maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`)}
@@ -252,13 +263,13 @@ function renderProject() {
     ${section('Technical Architecture',paragraph(p.architecture))}
     ${section('Reflection',paragraph(p.reflection))}
     ${section('Links',links(p.references))}
-    ${maybe(next, project => `<a href="${url(project)}">Next project · ${project.title} →</a>`)}</article>`;
+    ${p.customEnding ? '' : maybe(next, project => `<a href="${url(project)}">Next project · ${project.title} →</a>`)}</article>`;
 }
 
 function renderCV(){
   document.title = S.name + ' · CV';
   return `<article><button onclick="window.print()">Print / Save PDF</button><h1>${S.name}</h1>${profile}<h2>Projects</h2>
-    ${ordered.map(p=>`<h3><a href="${url(p)}">${p.title}</a></h3><p>${p.summary || ""} ${p.contribution || p.role || ''}</p>`).join('')}</article>`;
+    ${ordered.filter(p => !p.customEnding).map(p=>`<h3><a href="${url(p)}">${p.title}</a></h3><p>${p.summary || ""} ${p.contribution || p.role || ''}</p>`).join('')}</article>`;
 }
 document.body.innerHTML = header + '<main id="main" tabindex="-1">' +
   (page==='project' ? renderProject() : page==='cv' ? renderCV() : renderHome()) +

@@ -267,6 +267,67 @@ window.SITE = {
       summary: "A team-built 2D survival game with a day–night cycle, hunger, monsters and pets.",
       tags: ["Python", "Pygame"],
       links: [["My GitHub commits", "https://github.com/MiohitoKiri5474/PyGame-Medieval/commits?author=chiheo"]]
+    },
+    {
+      slug: "woodworking", title: "Woodworking", status: "Completed",
+      projectType: "Individual Coursework", startDate: "2025-09", endDate: "2026-01",
+      caseStudyClass: "woodworking-study", customEnding: true,
+      summary: "A hands-on exploration of woodworking, craftsmanship, and the creative possibilities of making mistakes.",
+      tagline: "Learning through materials, tools, and craftsmanship.",
+      heroFigure: ["assets/woodworking/woodworking-bandsaw.webp", "Yu-Yi working with a bandsaw in the woodworking workshop."],
+      facts: [
+        ["Timeline", "Sep. 2025 – Jan. 2026"],
+        ["Context", "Industrial Design Coursework, National Cheng Kung University"],
+        ["Type", "Individual Coursework"],
+        ["Status", "Completed"],
+        ["Role", "Individual fabrication (instructor-provided designs)"]
+      ],
+      tags: ["Physical Fabrication", "Woodworking", "Joinery", "Craftsmanship"],
+      sections: [
+        ["Overview", "Curious about woodworking, I took a hands-on course in the Department of Industrial Design. With no prior woodworking experience, I made a wooden picture frame and a bar stool based on instructor-provided designs, learning everything from material preparation to assembly and finishing."],
+        ["Selected Works", [
+          {group: "woodworking-stool-story", blocks: [
+            {heading: "Bar Stool", blocks: [
+              "Template-based shaping, joinery, assembly, and surface finishing.",
+              {figure: ["assets/woodworking/woodworking-stool.webp", "Completed wooden bar stool on a lawn.", "My completed wooden bar stool."]}
+            ]},
+            {heading: "Turning Mistakes into Features", blocks: [
+              "One of the most surprising things I learned about woodworking was how forgiving it could be.",
+              "While experimenting with an angled edge, I accidentally cut my stool seat too small. On another occasion, I drilled the joinery holes on the wrong face of the wood, which eventually led to two little “ears” on the sides of my stool.",
+              "I learned that mistakes do not always need to be hidden. Sometimes, they can become part of an object's character.",
+              {group: "woodworking-ear", blocks: [
+                "<b class=\"woodworking-accent\">A happy accident! <span aria-hidden=\"true\">★</span></b>",
+                {figure: ["assets/woodworking/woodworking-ear.webp", "Small wooden protrusion beneath the stool seat.", "One of the little “ears” that came from a joinery mistake."]}
+              ]}
+            ]}
+          ]},
+          {heading: "Wooden Picture Frame", group: "woodworking-frame", blocks: [
+            "Precision cutting, joinery, and edge finishing.",
+            {figure: ["assets/woodworking/woodworking-frame.webp", "Handmade wooden picture frame held up against a campus view.", "A wooden picture frame, framing a little piece of campus."]}
+          ]}
+        ]],
+        ["Learning by Making", [
+          "Working directly with wood taught me to pay attention to material properties, dimensional accuracy, and the relationship between fabrication decisions and the final form. I practiced cutting, template-based shaping, joinery, and assembly throughout the semester.",
+          {group: "woodworking-process", blocks: [
+            {figure: ["assets/woodworking/woodworking-preparation.webp", "Yu-Yi preparing material at a workbench.", "Preparing and measuring materials."]},
+            {figure: ["assets/woodworking/woodworking-router.webp", "Yu-Yi using a handheld router on a wooden component.", "Refining a wooden component with a router."]},
+            {figure: ["assets/woodworking/woodworking-clamping.webp", "Yu-Yi securing a wooden workpiece with a clamp.", "Securing a workpiece before machining."]}
+          ]}
+        ]],
+        ["Workshop Notebook", [
+          "Throughout the semester, I kept a workshop notebook filled with sketches, photographs, fabrication sequences, and observations to help me understand unfamiliar tools and materials.",
+          {group: "woodworking-notebook", blocks: [
+            {figure: ["assets/woodworking/woodworking-notes-layout.webp", "Handwritten notes and sketches about layout, joinery, and materials.", "Notes on material properties, layout planning, and joinery."], enlarge: true},
+            {figure: ["assets/woodworking/woodworking-notes-routing.webp", "Handwritten routing notes with diagrams and workshop photographs.", "Sketches and observations on routing techniques and tool operation."], enlarge: true}
+          ]}
+        ]],
+        ["Beyond Functionality", [
+          "Coming from an engineering background, I often focused on whether something worked. Spending time in the industrial design workshop made me appreciate how small details, from edge profiles to surface finishes, could change the way an object looks and feels.",
+          "Beyond woodworking, this course introduced me to people and perspectives outside my own department. Through these connections, I came across an opportunity to join neXus — and perhaps gained the courage to give it a try.",
+          "Looking back, a course I took simply out of curiosity became the beginning of a much broader exploration of engineering and design."
+        ]],
+        ["Where It Led Me Next", [{projectLink: "nexus", text: "Exploring the intersection of engineering and industrial design.", label: "Explore neXus →"}]]
+      ]
     }
   ]
 };
