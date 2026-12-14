@@ -2,7 +2,6 @@ const S = window.SITE;
 const page = document.body.dataset.page;
 const home = page === 'home' ? '' : 'index.html';
 const url = p => 'project.html?id=' + encodeURIComponent(p.slug);
-const number = i => String(i).padStart(2, '0');
 const maybe = (value, render) => value ? render(value) : '';
 // lazy: images below the first screen load only when scrolled near
 const picture = (p, lazy) => maybe(p.cover, src =>
@@ -16,14 +15,16 @@ const header = `<a class="skip" href="#main">Skip to content</a><header id="top"
         <path d="M3 11h6m-6 6h6m-6 6h6m-6 6h6m6-14v2m9-2v2m-9 5q5 6 10 0" fill="none"/>
       </g>
     </svg>${S.name}</a>
-  <nav><a href="${home}#projects">Work</a><a href="${home}#about">About</a><a href="${S.github}">GitHub ↗</a></nav>
+  <nav>${page === 'home'
+    ? '<a href="#about">About</a><a href="#timeline">Journey</a><a href="#projects">Projects</a><a href="cv.html">CV</a>'
+    : `<a href="${home}#projects">Work</a><a href="${home}#about">About</a><a href="${S.github}">GitHub ↗</a>`}</nav>
 </header>`;
 const featured = S.projects.filter(p => p.featured);
 const more = S.projects.filter(p => !p.featured);
 const ordered = [...featured, ...more];
 const contacts = `<div class="contacts">
   ${maybe(S.email, email => `<a href="mailto:${email}">Email ↗</a>`)}
-  ${maybe(S.cv, cv => `<a href="${cv}">CV ↗</a>`)}
+  ${maybe(S.cv || (page === 'home' ? 'cv.html' : ''), cv => `<a href="${cv}">CV ↗</a>`)}
   <a href="${S.github}">GitHub ↗</a>
 </div>`;
 const profile = `<section id="about">
@@ -40,61 +41,119 @@ function video(src,p,label) {
   return `<video controls playsinline preload="metadata" aria-label="${p.title} ${label}"
     ${maybe(p.cover,cover=>`poster="${cover}"`)} src="${src}"></video>`;
 }
-function feature(p,i) {
-  const media = p.preview ? video(p.preview,p,'preview') :
-    maybe(p.cover,()=>`<a href="${url(p)}" aria-label="View ${p.title}">${picture(p, i > 0)}</a>`);
-  return `<div class="feature ${media ? '' : 'text-only'}">${media}
-    <a class="description" href="${url(p)}">
-      <div><small>${[number(i+1),meta(p)].filter(Boolean).join(' &nbsp; / &nbsp; ')}</small>
-      <h3>${p.title}</h3></div>
-      <div>${maybe(p.summary,s=>`<p>${s}</p>`)}${maybe(p.role,r=>`<b>${r}</b>`)}
-      ${maybe(p.award,a=>`<mark>${a}</mark>`)}
-      <strong>View project ↗</strong></div>
-    </a></div>`;
-}
-const monthLabel = new Intl.DateTimeFormat('en-US', {month:'short',year:'numeric',timeZone:'UTC'});
-function formatDate(value) {
-  return /^\d{4}-\d{2}$/.test(value) ? monthLabel.format(new Date(value + '-01T00:00:00Z')) : value;
-}
-function renderTimeline() {
-  const dateKey = p => p.endDate === 'Present' ? p.startDate : p.endDate || p.startDate;
-  const dated = ordered.filter(p => p.startDate).sort((a,b) => dateKey(b).localeCompare(dateKey(a)));
-  const years = [...new Set(dated.map(p => dateKey(p).slice(0,4)))];
-  const hasSideProjects = dated.some(p => p.sideProject);
-  return `<section id="timeline" aria-labelledby="timeline-title">
-    <h3 class="group" id="timeline-title">Project Timeline</h3>
-    ${hasSideProjects ? `<div class="timeline-filters" role="group" aria-label="Filter project timeline">
-      <button type="button" data-filter="all" aria-pressed="true">All Projects</button>
-      <button type="button" data-filter="side" aria-pressed="false">Side Projects</button>
-    </div>` : ''}
-    ${years.map(year => `<section class="timeline-year">
-      <h4>${year}</h4>
-      <ul>${dated.filter(p => dateKey(p).slice(0,4) === year).map(p => `<li data-side="${Boolean(p.sideProject)}">
-        <span class="mono">${formatDate(p.startDate)}${p.endDate ? ' – ' + formatDate(p.endDate) : ''}</span>
-        <div><a href="${url(p)}">${p.title}</a>
-        <span>${[p.projectType, p.status].filter(Boolean).join(' · ')}</span></div>
-      </li>`).join('')}</ul>
-    </section>`).join('')}
+const projectOrder = ['plantpet', 'pizzalab', 'nexus', 'maze', 'ai-accessibility', 'medieval', 'woodworking'];
+const homeProjects = projectOrder.map(slug => ordered.find(project => project.slug === slug)).filter(Boolean);
+const journeyFields = [
+  {color:'yellow', label:'Robotics & Physical Interaction', projects:['plantpet', 'nexus']},
+  {color:'pink', label:'HCI & Immersive Experiences', projects:['pizzalab']},
+  {color:'blue', label:'AI & Simulation', projects:['maze', 'ai-accessibility']},
+  {color:'green', label:'Creative Coding & Making', projects:['medieval', 'woodworking']},
+  {color:'lavender', label:'Workshops & Community', projects:['design-thinking-i', 'design-thinking-ii', 'taichi-volunteer']}
+];
+const journeyExperiences = [
+  {slug:'woodworking', title:'Woodworking', startDate:'2025-09', endDate:'2026-01'},
+  {slug:'design-thinking-i', title:'Design Thinking I', startDate:'2026-01', event:true, context:'Discovery & Insights'},
+  {slug:'design-thinking-ii', title:'Design Thinking II', startDate:'2026-05', event:true, context:'Ideation & Development'},
+  {slug:'taichi-volunteer', title:'TAICHI Volunteer', startDate:'2026-08', event:true}
+];
+const dateLabel = new Intl.DateTimeFormat('en-US', {month:'short', year:'numeric', timeZone:'UTC'});
+const monthIndex = date => Number(date.slice(0,4)) * 12 + Number(date.slice(5,7)) - 1;
+const monthDate = index => new Date(Date.UTC(Math.floor(index / 12), index % 12, 1));
+const isMonth = date => /^\d{4}-(0[1-9]|1[0-2])$/.test(date);
+const showDate = date => isMonth(date) ? dateLabel.format(monthDate(monthIndex(date))) : date;
+const thumbnail = p => p.cover ? p : {cover:p.storyboard?.find(frame => frame.image)?.image, alt:p.storyboard?.find(frame => frame.image)?.alt};
+const now = new Date();
+const currentMonth = now.getFullYear() * 12 + now.getMonth();
+
+function renderJourney() {
+  const entries = [...homeProjects.filter(p => p.slug !== 'woodworking'), ...journeyExperiences];
+  const items = entries.filter(p => isMonth(p.startDate) && (!p.endDate || p.endDate === 'Present' || isMonth(p.endDate))).map(p => ({
+    project:p, start:monthIndex(p.startDate), end:p.endDate === 'Present' ? Math.max(currentMonth,monthIndex(p.startDate)) : monthIndex(p.endDate || p.startDate)
+  })).filter(item => item.end >= item.start).sort((a,b) => a.start - b.start || a.end - b.end);
+  const yearOnly = homeProjects.filter(p => /^\d{4}$/.test(p.startDate) || /^\d{4}$/.test(p.endDate))
+    .sort((a,b) => (a.endDate || a.startDate).localeCompare(b.endDate || b.startDate));
+  if (!items.length && !yearOnly.length) return '';
+  const start = items.length ? Math.floor(items[0].start / 3) * 3 : 0;
+  const months = items.length ? Math.ceil((Math.max(...items.map(item => item.end)) + 1 - start) / 3) * 3 : 0;
+  const recentMonths = Math.min(6, Math.floor(months / 6) * 3);
+  const earlierMonths = months - recentMonths;
+  const weightedLength = elapsed => Math.min(elapsed, earlierMonths) * 0.75 +
+    Math.max(0, elapsed - earlierMonths) * 1.25;
+  const percent = month => 100 * weightedLength(month - start) / weightedLength(months);
+  const quarterStarts = Array.from({length:months / 3}, (_, i) => start + i * 3);
+  const guides = quarterStarts.map(month =>
+    `<span class="journey-guide" style="--at:${percent(month)}%"></span>`).join('');
+  const ticks = quarterStarts.map((month,i) => {
+    const year = Math.floor(month / 12);
+    return `<span style="--at:${percent(month)}%"><b>${i === 0 || month % 12 === 0 ? year : ''}</b>Q${Math.floor(month % 12 / 3) + 1}</span>`;
+  });
+  const rows = items.map(({project:p,start:first,end}) => {
+    const ongoing = p.endDate === 'Present';
+    const field = journeyFields.find(field => field.projects.includes(p.slug));
+    const left = percent(first);
+    const right = percent(end + 1);
+    const alignEnd = left > 65;
+    const title = p.slug === 'pizzalab' ? 'OpenHCI · Pizzalab' : p.title;
+    const date = showDate(p.startDate) + (p.endDate && p.startDate !== p.endDate ? ' – ' + showDate(p.endDate) : '');
+    const content = `<span class="journey-brush" aria-hidden="true"></span>
+      <span class="journey-name">${p.event ? '<span class="journey-star" aria-hidden="true">✦</span>' : ''}<b>${title}</b>
+        ${ongoing ? '<small class="journey-progress">In progress</small>' : ''}
+      </span>
+      <span class="journey-date">${date}${p.context ? ' · ' + p.context : ''}</span>`;
+    const project = homeProjects.find(project => project.slug === p.slug);
+    const classes = ['journey-row', alignEnd && 'align-end', p.event && 'journey-event', ongoing && 'journey-ongoing'].filter(Boolean).join(' ');
+    return `<li style="--tone:var(--journey-${field.color});--start:${left}%;--end:${right}%">
+      ${project ? `<a class="${classes}" href="${url(project)}">${content}</a>` : `<div class="${classes}">${content}</div>`}
+    </li>`;
+  });
+  const visibleFields = journeyFields.filter(field => items.some(({project}) => field.projects.includes(project.slug)));
+  return `<section id="timeline" class="home-section" aria-labelledby="timeline-title">
+    <h2 id="timeline-title">My Journey</h2>
+    ${items.length ? `<div class="journey-axis" aria-hidden="true"><div>${ticks.join('')}</div></div>
+      <div class="journey-chart"><div class="journey-guides" aria-hidden="true">${guides}</div><ul class="journey-list">${rows.join('')}</ul></div>` : ''}
+    ${yearOnly.length ? `<ul class="journey-year-only">${yearOnly.map(p => `<li>${showDate(p.startDate)}${p.endDate ? ' – ' + showDate(p.endDate) : ''} · <a href="${url(p)}">${p.title}</a></li>`).join('')}</ul>` : ''}
+    ${visibleFields.length ? `<ul class="journey-legend" aria-label="Project fields">${visibleFields.map(field =>
+      `<li><span aria-hidden="true" style="--tone:var(--journey-${field.color})"></span>${field.label}</li>`).join('')}</ul>` : ''}
+    <div class="journey-reflection">
+      <h3>How It All Came Together <span aria-hidden="true">✦</span></h3>
+      <p class="reflection-opening">Looking back, I can see how these different experiences <mark>shaped who I am today</mark>.</p>
+      <p>Somewhere along the way, I discovered a softer side of myself as an engineering student. I love figuring out how things work. I also find myself wondering what people notice, how they feel, and which small details stay with them.</p>
+      <p>In design thinking workshops, I practiced listening before jumping to a solution. At OpenHCI, I got to bring those conversations into a VR game I helped build. That back-and-forth between listening and making is what drew me to human-computer interaction.</p>
+    </div>
   </section>`;
 }
 
 function renderHome() {
-  const undated = more.filter(p => !p.startDate);
-  return `<section class="hero">
-    <div><h1>${S.name}<svg viewBox="0 0 470 36" aria-hidden="true"><path d="M6 26Q176 -2 461 14Q253 10 38 30" /></svg></h1>
-    <p class="school">${S.major} <span>·</span> ${S.school}</p>
-    ${S.intro.map(text => `<p class="intro">${text}</p>`).join('')}</div>
-    <img class="hero-panel" src="${S.portrait}" alt="${S.portraitAlt}" width="640" height="420" fetchpriority="high">
+  const portrait = S.photo || S.portrait;
+  const portraitAlt = S.photo ? S.photoAlt || S.name : S.portraitAlt;
+  return `<section id="about" class="home-about">
+    <div class="home-intro">
+      <h1>Hi, I’m Yu-Yi Wei!</h1>
+      <p class="home-school">${S.major} · ${S.school}</p>
+      <p class="home-bio">I’m interested in how people make sense of movement, touch, and feedback. From a VR pizza-throwing game to a mobile plant robot, I’ve been exploring these questions by building interactive prototypes with people from different disciplines.</p>
+      ${contacts}
+    </div>
+    <figure class="home-portrait"><img src="${portrait}" alt="${portraitAlt}" fetchpriority="high">
+      <span class="portrait-star" aria-hidden="true">✦</span><span class="portrait-star-small" aria-hidden="true">✧</span>
+    </figure>
   </section>
-  <section id="projects">
-    <div class="heading"><h2>Selected Work</h2><span class="mono">${ordered.length} projects</span></div>
-    ${featured.length ? '<h3 class="group">Featured Projects</h3>' + featured.map(feature).join('') : ''}
-    ${ordered.some(p => p.startDate) ? renderTimeline() : ''}
-    ${undated.length ? '<h3 class="group">More Explorations</h3>' : ''}
-    ${undated.map(p=>`<a class="entry" href="${url(p)}">
-      <small>${number(ordered.indexOf(p)+1)}</small><h3>${p.title}</h3><span>${p.role || p.category || ''}</span><small>${p.status || ''}</small><i>↗</i>
-    </a>`).join('')}
-  </section>${profile}`;
+  ${renderJourney()}
+  <section id="projects" class="home-section">
+    <h2>Projects</h2>
+    <div class="home-projects">${homeProjects.map(p => {
+      const media = thumbnail(p);
+      return `<a class="home-project" href="${url(p)}">
+        ${media.cover ? picture(media,true) : ''}
+        <div class="home-project-copy">
+          <small>${[p.projectType, p.status].filter(Boolean).join(' · ')}</small>
+          <h3>${p.title} <span aria-hidden="true">↗</span></h3>
+          ${maybe(p.summary,s=>`<p>${s}</p>`)}
+          ${maybe(p.role,r=>`<b>${r}</b>`)}
+          ${maybe(p.award,a=>`<mark>${a}</mark>`)}
+        </div>
+      </a>`;
+    }).join('')}</div>
+  </section>`;
 }
 const section = (title,body) => body ? `<section><h2>${title}</h2><div>${body}</div></section>` : '';
 const paragraph = text => maybe(text,t=>`<p>${t}</p>`);
@@ -131,7 +190,8 @@ function renderProject() {
   const p = ordered.find(item=>item.slug.toLowerCase()===(id || '').toLowerCase());
   if(!p) return '<h2>Project not found</h2><a href="index.html#projects">← All work</a>';
   document.title = p.title + ' · ' + S.name;
-  const next = ordered[(ordered.indexOf(p)+1)%ordered.length];
+  const recommendations = ordered.filter(project => homeProjects.includes(project));
+  const next = recommendations[(recommendations.indexOf(p)+1)%recommendations.length];
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
   return `<article class="${p.slug === 'nexus' ? 'nexus-study' : ''}"><a href="index.html#projects">← All work</a>
@@ -152,7 +212,7 @@ function renderProject() {
     ${section('Technical Architecture',paragraph(p.architecture))}
     ${section('Reflection',paragraph(p.reflection))}
     ${section('Links',links(p.references))}
-    <a href="${url(next)}">Next project · ${next.title} →</a></article>`;
+    ${maybe(next, project => `<a href="${url(project)}">Next project · ${project.title} →</a>`)}</article>`;
 }
 
 function renderCV(){
@@ -162,20 +222,8 @@ function renderCV(){
 }
 document.body.innerHTML = header + '<main id="main" tabindex="-1">' +
   (page==='project' ? renderProject() : page==='cv' ? renderCV() : renderHome()) +
-  `</main><footer id="contact"><a href="${S.github}">© ${S.name} · GitHub ↗</a><a href="#top">Back to top ↑</a></footer>`;
-
-const timeline = document.querySelector('#timeline');
-timeline?.querySelectorAll('[data-filter]').forEach(button => {
-  button.addEventListener('click', () => {
-    timeline.querySelectorAll('[data-filter]').forEach(item => {
-      item.setAttribute('aria-pressed', String(item === button));
-    });
-    timeline.querySelectorAll('.timeline-year').forEach(year => {
-      const entries = [...year.querySelectorAll('[data-side]')];
-      entries.forEach(entry => {
-        entry.hidden = button.dataset.filter === 'side' && entry.dataset.side !== 'true';
-      });
-      year.hidden = entries.every(entry => entry.hidden);
-    });
-  });
-});
+  '</main>' + (page === 'home' ? `<footer id="contact" class="home-contact">
+    <h2>Get in touch</h2><div>
+      ${maybe(S.email, email => `<a href="mailto:${email}">Email ↗</a>`)}
+      <a href="${S.github}">GitHub ↗</a><a href="#top">Back to top ↑</a>
+    </div></footer>` : `<footer id="contact"><a href="${S.github}">© ${S.name} · GitHub ↗</a><a href="#top">Back to top ↑</a></footer>`);
