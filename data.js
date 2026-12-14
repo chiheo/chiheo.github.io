@@ -82,10 +82,10 @@ window.SITE = {
       heroFigure: ["assets/plantpet/plantpet_concept.png", "Hand-drawn concept sketches of the wheeled PlantPet robot and its separate watering station", "My early concept sketches of PlantPet and its watering station."],
       facts: [
         ["Timeline", "Fall 2026 – Present"],
-        ["Members", "<strong>WEI,YU-YI</strong> · TSENG,LI-CHENG · LIN,CHENG-WEI"],
+        ["Team", "<b>Yu-Yi Wei</b> · Li-Cheng Tseng · Cheng-Wei Lin"],
         ["Status", "In Progress"]
       ],
-      roleItems: ["Concept Development & Sketching", "Sensor Circuit Prototyping", "Sensor Testing & Calibration", "Hardware Integration"],
+      roleItems: ["Concept development and sketching", "Sensor circuit prototyping", "Sensor testing and calibration", "Hardware integration"],
       storyboardSection: "Work in Progress",
       storyboard: [
         {
@@ -163,9 +163,15 @@ window.SITE = {
       heroFigure: ["assets/nexus/nexus-hero.webp", "Five cylindrical sensory units on stepped display stands beside the neXus logo", "Product rendering of the five modular sensory units."],
       facts: [
         ["Timeline", "Jul 2025 – Jun 2026"],
-        ["Role", "Hardware & Software Development"],
         ["Team", "4 Designers, 2 Engineering Collaborators"],
         ["Tools", "ESP8266 · Wi-Fi · Electronic Circuits · Web Development"]
+      ],
+      roleIntro: "Hardware & Software Development",
+      roleItems: [
+        "Developed the light, wind, and mist modules, including component selection, circuit design, wiring, firmware development, and testing.",
+        "Implemented Wi-Fi-based module control using ESP8266 microcontrollers.",
+        "Collaborated on the web interface implementation, focusing on translating the designers' UI into a functional interface.",
+        "Adapted power configurations and circuit layouts to fit the product enclosures."
       ],
       sections: [
         ["Overview", [
@@ -174,12 +180,6 @@ window.SITE = {
           {youtube: ["Experience neXus", "https://youtu.be/7GYz3Rosn7U", "Bringing outdoor sensory experiences into indoor exhibitions."]}
         ]],
         ["Design Question", ["> How might we make immersive experiences easier to deploy while making exhibition systems more reusable and adaptable?"]],
-        ["My Contribution", [{list: [
-          "Developed the light, wind, and mist modules, including component selection, circuit design, wiring, firmware development, and testing.",
-          "Implemented Wi-Fi-based module control using ESP8266 microcontrollers.",
-          "Collaborated on the web interface implementation, focusing on translating the designers' UI into a functional interface.",
-          "Adapted power configurations and circuit layouts to fit the product enclosures."
-        ]}]],
         ["From Interface to Physical Experience", [
           "Each sensory module has its own ESP8266 microcontroller and is controlled through its IP address over Wi-Fi. A unified web interface allows users to adjust and combine different sensory outputs in real time.",
           {architecture: [

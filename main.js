@@ -242,7 +242,7 @@ function renderProject() {
     ${maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`)}
     ${maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
     </div></div>
-    ${maybe(p.roleItems?.length,()=>section('My Role',`<ul>${p.roleItems.map(role=>`<li>${role}</li>`).join('')}</ul>`))}
+    ${maybe(p.roleItems?.length,()=>section('My Role',paragraph(p.roleIntro)+prose([{list:p.roleItems}])))}
     ${p.storyboardSection ? '' : storyboard(p)}
     ${section('Demo Video',maybe(demo,src=>video(src,p,'demo')))}
     ${section('Research Question',paragraph(p.question))}
