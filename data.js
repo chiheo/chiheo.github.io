@@ -1,6 +1,8 @@
 window.SITE = {
   name: "Yu-Yi Wei",
-  email: "", cv: "", // Public email and CV file path or URL
+  email: "melody.wei104@gmail.com", cv: "", // cv: leave empty so "CV" links open cv.html
+  // The PDF shown on cv.html. cvPages are pictures of the same PDF for phones; redo them whenever the PDF changes.
+  cvPdf: "assets/Yu-Yi_Wei_CV.pdf", cvPages: ["assets/cv-page-1.webp", "assets/cv-page-2.webp"],
   photo: "", photoAlt: "", awards: "", activities: "",
   github: "https://github.com/chiheo",
   school: "National Cheng Kung University",
@@ -36,6 +38,10 @@ window.SITE = {
   // Media paths are relative to index.html. Use MP4/WebM for preview and demo.
   // insights: [[insight, response]], figures: [[src, alt, caption]],
   // references: [[label, url]]. All optional fields can be omitted.
+  // Every project page uses the same order, so add new content under the matching heading:
+  //   facts:    Timeline, Team, Advisor, Context, Tools, Focus, Status
+  //   sections: Overview, Demo, My Role, (the project's own sections), Outcome, Reflection,
+  //             Work in Progress (ongoing) or What's Next (finished), then reports and credits
   projects: [
     {
       featured: true,
@@ -45,21 +51,25 @@ window.SITE = {
       role: "User research & VR development",
       summary: "In this VR game, players throw pizzas to customers, matching each order and judging how far to throw.",
       tagline: "Turning exercise into a playful experience worth remembering.",
-      deck: "Pizzalab is a VR exercise game inspired by frisbee throwing. Players work at an alien pizza restaurant, delivering orders while dodging the pizzas angry customers throw back.",
+      cardCover: {cover: "assets/pizzalab/Pizzalab_title.png", alt: "Red Pizzalab lettering in front of a yellow clay-style spaceship on a dark background"},
       heroFigure: ["assets/pizzalab/Pizzalab_hero.webp", "Three in-game photos: a customer hit by a flying pizza, a customer with cheese on his head, and a restaurant floor covered in sauce", "In-game photos from one of my own chaotic shifts."],
       headerLinks: [
-        ["Watch Demo", "https://youtu.be/xnFiFFxm-k8"],
         ["GitHub", "https://github.com/KendellHsu/Pizzala"]
       ],
-      cardCover: {cover: "pizza.svg", alt: "Illustration of a slice of pizza flying through the air"},
       award: "Best Demo Award · OpenHCI 2026", awardInHeader: true,
       facts: [
-        ["Timeline", "June – July 2026"], ["Context", "OpenHCI ’26"], ["Tools", "Unity, C#, Google APIs"],
+        ["Timeline", "Jun – Jul 2026"],
+        ["Team", "Ping-Jhao Hsu, <b>Yu-Yi Wei</b>, Yen-Ning Huang, Yen-Chia Feng, Hsuan Ou Yang"],
+        ["Context", "OpenHCI ’26"],
+        ["Tools", "Unity, C#, Google APIs"],
         ["Focus", "HCI, VR, Embodied Interaction, Personalized Feedback"],
-        ["Team", "Ping-Jhao Hsu, <b>Yu-Yi Wei</b>, Yen-Ning Huang, Yen-Chia Feng, Hsuan Ou Yang"]
+        ["Status", "Completed"]
       ],
       sections: [
-        ["Demo", [{youtubeEmbed: ["Pizzalab demo", "xnFiFFxm-k8", "A demonstration of Pizzalab's gameplay and interactive experience."]}]],
+        ["Overview", [
+          "Pizzalab is a VR exercise game inspired by frisbee throwing. Players work at an alien pizza restaurant, delivering orders while dodging the pizzas angry customers throw back."
+        ]],
+        ["Demo", [{youtubeEmbed: ["Pizzalab demo", "xnFiFFxm-k8", "A demonstration of Pizzalab's gameplay and interactive experience."], videoFallback: true}]],
         ["My Role", [{list: [
           "Conducted approximately half of the team's 19 semi-structured interviews and participated in literature review and research synthesis.",
           "Developed an early Unity prototype with keyboard and mouse controls to explore gameplay mechanics.",
@@ -79,13 +89,13 @@ window.SITE = {
         ["From Performance to Experience", [
           "During our internal playtesting, we noticed how easily we skipped past conventional statistics without remembering much about them. Instead of emphasizing scores alone, we explored ways to preserve small moments throughout the game through gameplay snapshots, personalized portraits, and humorous AI-generated reviews.",
           "The portraits follow the game's clay-style aesthetic, allowing players to see themselves as characters within the game world. A companion website extends the experience beyond VR, preserving each player's moments as a personal digital souvenir.",
-          "<b>We wanted players to leave with a story, rather than just a score.</b>",
+          "> We wanted players to leave with a story, rather than just a score.",
           {group: "pizzalab-feedback", blocks: [
-            {figure: ["assets/pizzalab/Pizzalab_personal_portrait.png", "Yu-Yi’s clay-style character portrait with a personalized title and hashtags", "My personalized clay-style portrait, with a playful title and hashtags generated from the game experience."], enlarge: true},
-            {figure: ["assets/pizzalab/Pizzalab_personal_bossnote.png", "Personalized written feedback from the in-game boss", "A humorous AI-generated review of my gameplay performance."], enlarge: true}
+            {figure: ["assets/pizzalab/Pizzalab_personal_portrait.webp", "Yu-Yi’s clay-style character portrait with a personalized title and hashtags", "My personalized clay-style portrait, with a playful title and hashtags generated from the game experience."], enlarge: true},
+            {figure: ["assets/pizzalab/Pizzalab_personal_bossnote.webp", "Personalized written feedback from the in-game boss", "A humorous AI-generated review of my gameplay performance."], enlarge: true}
           ]}
         ]],
-        ["Final Outcome", [
+        ["Outcome", [
           "Pizzalab was demonstrated at OpenHCI '26 and received the Best Demo Award. One memorable moment was seeing a generated clay-style portrait that closely resembled a judge who had tried the game. It was fun to see the virtual experience become something recognizable that players could keep.",
           {figure: ["assets/pizzalab/Pizzalab_BestDemo.webp", "Pizzalab team receiving the Best Demo Award", "Our team receiving the Best Demo Award at OpenHCI '26."]},
           {heading: "Project Poster", blocks: [
@@ -106,30 +116,39 @@ window.SITE = {
       role: "Concept, sensor circuits & hardware integration",
       summary: "A robotic planter designed to seek light and water, respond to human presence, and exhibit pet-like behaviors.",
       tagline: "A little plant with a life of its own.",
-      heroFigure: ["assets/plantpet/plantpet_concept.png", "Hand-drawn concept sketches of the wheeled PlantPet robot and its separate watering station", "My early concept sketches of PlantPet and its watering station."],
+      heroFigure: ["assets/plantpet/plantpet_concept.webp", "Hand-drawn concept sketches of the wheeled PlantPet robot and its separate watering station", "My early concept sketches of PlantPet and its watering station."],
       facts: [
-        ["Timeline", "Fall 2026 – Present"],
-        ["Team", "<b>Yu-Yi Wei</b> · Li-Cheng Tseng · Cheng-Wei Lin"],
+        ["Timeline", "Sep 2026 – Present"],
+        ["Team", "<b>Yu-Yi Wei</b>, Li-Cheng Tseng, Cheng-Wei Lin"],
         ["Status", "In Progress"]
       ],
-      roleItems: ["Concept development and sketching", "Sensor circuit prototyping", "Sensor testing and calibration", "Hardware integration"],
+      caseStudyClass: "plantpet-study",
       storyboardSection: "Work in Progress",
       storyboard: [
         {
-          image: "assets/plantpet/chassis.jpg",
+          image: "assets/plantpet/chassis.webp",
           alt: "Wheeled PlantPet prototype with annotations pointing to sensors",
           caption: "The mobile plant robot during development."
         },
         {
-          image: "assets/plantpet/station.jpg",
+          image: "assets/plantpet/station.webp",
           alt: "Watering station prototype with a water container and V-shaped guide",
           caption: "The watering station prototype during development."
         }
       ],
       sections: [
-        ["The Idea", [
+        ["Overview", [
+          "A robotic planter designed to seek light and water, respond to human presence, and exhibit pet-like behaviors.",
           "When I started growing potted plants over the summer, I began to wonder: what if my plants could find sunlight, seek water when they were thirsty, and interact with me when I was around?",
           "Inspired by the companionship of pets, we wanted to create a robotic planter that combines a living, growing plant with autonomous behaviors."
+        ]],
+        ["My Role", [
+          {list: [
+            "Concept development and sketching",
+            "Sensor circuit prototyping",
+            "Sensor testing and calibration",
+            "Hardware integration"
+          ]}
         ]],
         ["A Little Clumsy, by Design", [
           "Rather than making PlantPet move as efficiently as possible, we wanted its movements to feel a little clumsy.",
@@ -137,25 +156,26 @@ window.SITE = {
         ]],
         ["From Concept to Prototype", [
           "PlantPet consists of two interconnected systems: a mobile plant robot and a watering station. Together, they are designed to support autonomous movement, environmental sensing, and watering.",
-          {figure: ["assets/plantpet/plantpet_system.png", "System diagram showing PlantPet’s sensors, ESP32 state machine, and its connection to the watering station", "System overview of the mobile plant robot and its watering station."]},
+          {figure: ["assets/plantpet/plantpet_system.webp", "System diagram showing PlantPet’s sensors, ESP32 state machine, and its connection to the watering station", "System overview of the mobile plant robot and its watering station."]},
           "My work focuses on testing and integrating sensing modules, including soil moisture sensors, PIR sensors, and infrared transmitters and receivers.",
           "One of our main engineering challenges is locating the watering station. I experimented with Wi-Fi ranging and infrared detection, encountering inconsistent readings and exploring alternative approaches.",
           "Our team is currently exploring a combination of infrared sensing and mechanical guidance for docking."
-        ], "assets/plantpet/plantpet_part.png", "Annotated sketches identifying PlantPet’s sensors, wheels, and alignment tab, plus the station’s infrared beacon, pump, and V-shaped guide", "Annotated components of the mobile planter and watering station."],
+        ], "assets/plantpet/plantpet_part.webp", "Annotated sketches identifying PlantPet’s sensors, wheels, and alignment tab, plus the station’s infrared beacon, pump, and V-shaped guide", "Annotated components of the mobile planter and watering station."],
         ["Work in Progress", "We are currently integrating the sensing, movement, and watering systems while refining PlantPet's physical behaviors and exploring its potential as a tabletop companion."]
       ]
     },
     {
       slug: "maze", title: "ML-Agents Maze", category: "Reinforcement learning", status: "Core Study Completed",
-      projectType: "Self-initiated Research Project", cardLabel: "Self-initiated research", startDate: "2026-01", endDate: "2026-09",
+      projectType: "Undergraduate Research Project", cardLabel: "Undergraduate research", startDate: "2026-01", endDate: "2026-09",
       caseStudyClass: "maze-study",
+      cardCover: {cover: "assets/maze/maze_cover.webp", alt: "An overhead view of a Unity maze with the agent and a green goal"},
       summary: "How much of a maze does an agent need to see? We compared six ways of sensing the same environment and tested the trained agents on 200 unseen mazes.",
       tagline: "Exploring Perception and Learning in Autonomous Navigation",
       facts: [
-        ["Duration", "Jan – Sep 2026"],
-        ["Type", "Self-initiated Research Project"],
-        ["Team Members", "Guang-Chen Tai, <b>Yu-Yi Wei</b>, Yi-Wen Hu"],
-        ["Faculty Advisor", "Shih-Yeh Chen"],
+        ["Timeline", "Jan – Sep 2026"],
+        ["Team", "Guang-Chen Tai, <b>Yu-Yi Wei</b>, Yi-Wen Hu"],
+        ["Advisor", "Shih-Yeh Chen"],
+        ["Context", "Undergraduate Research Project"],
         ["Tools", "Unity, ML-Agents, C#, Python"],
         ["Status", "Core Study Completed"]
       ],
@@ -164,15 +184,15 @@ window.SITE = {
         poster: "assets/maze/mazevideo-poster.webp",
         alt: "An overhead view of a Unity maze with the agent and a green goal",
         caption: "An agent navigating a procedurally generated maze in Unity.",
-        width: 638, height: 632, autoplayLoop: true, afterFacts: true
+        width: 638, height: 632, autoplayLoop: true
       },
       sections: [
         ["Overview", [
-          "ML-Agents Maze is a self-initiated research project exploring how different sensory inputs and training strategies influence an agent's ability to navigate unfamiliar environments.",
+          "ML-Agents Maze is an undergraduate research project exploring how different sensory inputs and training strategies influence an agent's ability to navigate unfamiliar environments.",
           "Interested in combining machine learning with games and simulations, we started by reproducing and extending an existing maze navigation study. We built a Unity-based experimental environment to compare sensor configurations, investigate curriculum learning, and evaluate navigation performance on unseen mazes.",
           "> How does what an agent perceives affect how it learns and navigates?"
         ]],
-        ["My Contribution", [
+        ["My Role", [
           "Working collaboratively in a three-member team, I contributed to both the technical implementation and the research process.",
           {list: ["Literature review and experimental design", "Maze environment adaptation and sensor implementation", "Training configuration and batch training automation", "Experimental data analysis and visualization", "Research report writing and documentation"]}
         ]],
@@ -184,10 +204,10 @@ window.SITE = {
             "The 480 runs refer to the main comparison, excluding the additional shared-seed experiment."
           ]},
           {group: "maze-views", blocks: [
-            {figure: ["assets/maze/fig1a_maze_overview.png", "Unity maze with the start at bottom left and goal at top right", "The maze environment, with the agent starting at the bottom-left and the goal at the top-right."], enlarge: true},
+            {figure: ["assets/maze/fig1a_maze_overview.webp", "Unity maze with the start at bottom left and goal at top right", "The maze environment, with the agent starting at the bottom-left and the goal at the top-right."], enlarge: true},
             {figure: ["assets/maze/fig1b_camera_view.png", "Grayscale top-down observations from the camera sensor", "Top-down visual observation provided to the Camera agent."], enlarge: true}
           ]},
-          {figure: ["assets/maze/fig2_parallel_environments.png", "Multiple Unity maze environments arranged in parallel", "Parallel maze environments used for training."], enlarge: true}
+          {figure: ["assets/maze/fig2_parallel_environments.webp", "Multiple Unity maze environments arranged in parallel", "Parallel maze environments used for training."], enlarge: true}
         ]],
         ["Key Findings", [
           {heading: "More Information Does Not Always Mean Better Learning", blocks: [
@@ -224,7 +244,7 @@ window.SITE = {
       slug: "nexus", title: "neXus", category: "Physical interaction", status: "Completed",
       projectType: "Interdisciplinary Collaboration", cardLabel: "Collaboration · Completed", startDate: "2026-03", endDate: "2026-05",
       role: "Sensors & web development",
-      summary: "Our interdisciplinary team combined air, mist, light, sound and heat in a multisensory installation.",
+      summary: "Our interdisciplinary team combined wind, mist, light, sound and heat in a multisensory installation.",
       contribution: "I worked on sensor integration and contributed to the website.",
       editorial: true,
       tagline: "Bringing the Outdoors In",
@@ -233,20 +253,23 @@ window.SITE = {
       facts: [
         ["Timeline", "Mar – May 2026"],
         ["Team", "4 Designers, 2 Engineering Collaborators"],
-        ["Tools", "ESP8266 · Wi-Fi · Electronic Circuits · Web Development"]
-      ],
-      roleIntro: "Hardware & Software Development",
-      roleItems: [
-        "Developed the light, wind, and mist modules, including component selection, circuit design, wiring, firmware development, and testing.",
-        "Implemented Wi-Fi-based module control using ESP8266 microcontrollers.",
-        "Collaborated on the web interface implementation, focusing on translating the designers' UI into a functional interface.",
-        "Adapted power configurations and circuit layouts to fit the product enclosures."
+        ["Tools", "ESP8266, Wi-Fi, Electronic Circuits, Web Development"],
+        ["Status", "Completed"]
       ],
       sections: [
         ["Overview", [
           "neXus brings outdoor experiences into indoor exhibitions through five modular sensory elements: light, sound, wind, mist, and heat. These modules can be freely arranged and controlled to recreate environmental conditions for different product scenarios.",
-          "I joined the project out of curiosity after seeing an open call for engineering collaborators from industrial design students.",
-          {youtube: ["Experience neXus", "https://youtu.be/7GYz3Rosn7U", "Bringing outdoor sensory experiences into indoor exhibitions."]}
+          "I joined the project out of curiosity after seeing an open call for engineering collaborators from industrial design students."
+        ]],
+        ["Demo", [{youtubeEmbed: ["Experience neXus", "7GYz3Rosn7U", "Bringing outdoor sensory experiences into indoor exhibitions."], videoFallback: true}]],
+        ["My Role", [
+          "Hardware & Software Development",
+          {list: [
+            "Developed the light, wind, and mist modules, including component selection, circuit design, wiring, firmware development, and testing.",
+            "Implemented Wi-Fi-based module control using ESP8266 microcontrollers.",
+            "Collaborated on the web interface implementation, focusing on translating the designers' UI into a functional interface.",
+            "Adapted power configurations and circuit layouts to fit the product enclosures."
+          ]}
         ]],
         ["Design Question", ["> How might we make immersive experiences easier to deploy while making exhibition systems more reusable and adaptable?"]],
         ["From Interface to Physical Experience", [
@@ -258,8 +281,8 @@ window.SITE = {
             ["Sound"],
             ["Heat"]
           ]},
-          {youtube: ["From Digital Control to Physical Output", "https://youtube.com/shorts/8y3D0Uu9DdA", "Real-time control of the physical sensory modules."]},
-          {youtube: ["Interface Design", "https://youtu.be/G5TC6oxMq54", "The team's interface design presentation."]}
+          {youtubeEmbed: ["From Digital Control to Physical Output", "8y3D0Uu9DdA", "Real-time control of the physical sensory modules."], videoHeading: true, videoFallback: true, verticalVideo: true},
+          {youtubeEmbed: ["Interface Design", "G5TC6oxMq54", "The team's interface design presentation."], videoHeading: true, videoFallback: true}
         ]],
         ["Beyond a Working Circuit", [
           "As we moved from early prototypes toward exhibition-ready modules, we replaced the initial rechargeable power setups with external power supplies and voltage regulators.",
@@ -284,22 +307,21 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "ai-accessibility", title: "LifeTwin", status: "In Development",
-      projectType: "Interdisciplinary Engineering & Interaction Design", cardLabel: "Competition · Ongoing", startDate: "2026-11", endDate: "Present",
+      projectType: "Interdisciplinary Engineering & Interaction Design", cardLabel: "Home Care & Accessibility", startDate: "2026-11", endDate: "Present",
       caseStudyClass: "lifetwin-study",
       role: "Project Manager & Geometry Engine Developer",
       summary: "LifeTwin is an interactive web-based system that explores home accessibility through personalized simulations of everyday life.",
       tagline: "Exploring Everyday Accessibility Through Digital Twins",
-      heroFigure: ["assets/lifetwin/3D_view.png", "LifeTwin interface showing a furnished home in an interactive 3D view", "An interactive 3D representation of the home environment."],
+      heroFigure: ["assets/lifetwin/3D_view.webp", "LifeTwin interface showing a furnished home in an interactive 3D view", "An interactive 3D representation of the home environment."],
       headerLinks: [
-        ["Live Demo", "https://accessible-home.onrender.com/"],
-        ["Watch Demo", "https://www.youtube.com/watch?v=YnkGCmpH70o"]
+        ["Live Demo", "https://accessible-home.onrender.com/"]
       ],
       facts: [
-        ["Duration", "Nov 2026 – Present"], ["Status", "In Development"],
-        ["My Role", "Project Manager & Geometry Engine Developer"],
+        ["Timeline", "Nov 2026 – Present"],
         ["Team", "<b>Yu-Yi Wei</b>, Guang-Chen Tai, Yun-Jung Chang"],
-        ["Focus", "Human-Centered AI · Accessibility · Interactive Simulation"],
-        ["Technologies (team)", "Python, FastAPI, React, TypeScript, Three.js, OpenCV, Shapely, Gemini API"]
+        ["Tools", "Python, FastAPI, React, TypeScript, Three.js, OpenCV, Shapely, Gemini API (across the team)"],
+        ["Focus", "Human-Centered AI, Accessibility, Interactive Simulation"],
+        ["Status", "In Development"]
       ],
       sections: [
         ["Overview", [
@@ -307,7 +329,8 @@ window.SITE = {
           "By combining floor plans, individual mobility needs, and daily routines, the system allows families to visualize potential accessibility challenges under different mobility conditions. Generative AI proposes possible home adjustments, while geometric algorithms evaluate their spatial feasibility.",
           "Rather than replacing professional assessments, LifeTwin aims to support early exploration, planning, and conversations about accessible living."
         ]],
-        ["My Contribution", [{list: [
+        ["Demo", [{youtubeEmbed: ["LifeTwin project demo", "YnkGCmpH70o"], videoFallback: true}]],
+        ["My Role", ["Project Manager & Geometry Engine Developer", {list: [
           "<b>Project Management:</b> Served as the project manager, leading initial project planning, task allocation, and development coordination.",
           "<b>System Planning:</b> Established shared technical specifications and development documentation with AI assistance to support parallel development and iterative integration.",
           "<b>Geometric Analysis & Pathfinding:</b> Implemented core algorithms, including spatial rasterization, clearance analysis, A* search, and widest-path computation.",
@@ -315,7 +338,7 @@ window.SITE = {
           "<b>Ongoing Exploration:</b> Investigating smartphone-based 3D reconstruction to capture real-world indoor environments."
         ]}]],
         ["From Space to Everyday Life", [
-          "<em>What if we could simulate everyday life, rather than simply measure a space?</em>",
+          "> What if we could simulate everyday life, rather than simply measure a space?",
           "LifeTwin began as a floor-plan-based accessibility checker. We explored existing approaches to home assessment, spatial visualization, and AI-generated layouts, including Housing Enabler, BIM-based checking, IKEA Kreativ, and LayoutGPT.",
           "As the project evolved, we became interested in going beyond measurements. We introduced customizable 3D characters, different mobility conditions, and daily routines, turning the floor plan into a more interactive representation of everyday life.",
           {clip: ["assets/lifetwin/character_customize.mp4", "Resident customization", "Customizing a resident's physical characteristics and mobility needs."]},
@@ -326,27 +349,27 @@ window.SITE = {
           {heading: "Finding the Widest Path", blocks: [
             "The shortest route is not necessarily the most accessible one. I implemented a geometric analysis engine that evaluates available clearance and searches for routes that maximize the minimum passage width along the way. It also identifies bottlenecks to help users understand where movement may be restricted.",
             "The engine uses spatial rasterization, distance transforms, A* search, and widest-path computation to evaluate navigation under different clearance requirements.",
-            {figure: ["assets/lifetwin/2D_photo.png", "Two-dimensional floor plan showing annotated navigation paths and accessibility constraints", "Visualizing accessibility constraints and navigation paths on a floor plan."], enlarge: true}
+            {figure: ["assets/lifetwin/2D_photo.webp", "Two-dimensional floor plan showing annotated navigation paths and accessibility constraints", "Visualizing accessibility constraints and navigation paths on a floor plan."], enlarge: true}
           ]},
           {heading: "AI Suggestions, Geometric Validation", blocks: [
             "Our system combines generative AI with geometric validation. AI proposes furniture adjustments, while the geometric engine checks for collisions, blocked doorways, and changes in accessibility. Proposed layouts can then be evaluated again before being presented to users.",
             "This approach separates the generation of suggestions from the spatial checks needed to assess their feasibility. The geometric model is a simplified representation of mobility and does not capture every aspect of real-world movement or safety.",
             {group: "lifetwin-comparison", blocks: [
-              {heading: "Before", blocks: [{figure: ["assets/lifetwin/before_move.png", "Accessibility analysis displayed on the original furniture layout", "Accessibility analysis before furniture adjustments."], enlarge: true}]},
-              {heading: "After", blocks: [{figure: ["assets/lifetwin/after_move.png", "Accessibility analysis displayed on the adjusted furniture layout", "Re-evaluating accessibility after furniture adjustments."], enlarge: true}]}
+              {heading: "Before", blocks: [{figure: ["assets/lifetwin/before_move.webp", "Accessibility analysis displayed on the original furniture layout", "Accessibility analysis before furniture adjustments."], enlarge: true}]},
+              {heading: "After", blocks: [{figure: ["assets/lifetwin/after_move.webp", "Accessibility analysis displayed on the adjusted furniture layout", "Re-evaluating accessibility after furniture adjustments."], enlarge: true}]}
             ]}
           ]}
         ]],
-        ["Ongoing Exploration", [{heading: "From Real Spaces to Digital Environments", blocks: [
-          "One of the remaining challenges in LifeTwin is the effort required to create an accurate floor plan.",
-          "Our team is currently exploring a workflow that reconstructs real-world indoor environments in 3D and converts them into usable floor plans. My current focus is investigating how smartphones can be used to capture indoor spaces for 3D reconstruction.",
-          "We hope to make the transition from physical spaces to interactive digital environments more accessible, without relying entirely on manual measurements and drawing."
-        ]}]],
         ["Reflection", [
           "Working on Pizzalab gave me a better understanding of how collaborative development works. In LifeTwin, I was able to apply that experience by breaking down a complex system into smaller tasks and organizing a workflow that supported continuous iteration.",
           "I also enjoyed how the project evolved through open-ended exploration. What started as a geometric accessibility checker gradually became an interactive representation of everyday life. One of my favorite parts was simply watching the little 3D characters move through the home.",
           "As we continue developing LifeTwin, I am curious about how we can better connect real-world spaces with interactive digital environments."
-        ]]
+        ]],
+        ["Work in Progress", [{heading: "From Real Spaces to Digital Environments", blocks: [
+          "One of the remaining challenges in LifeTwin is the effort required to create an accurate floor plan.",
+          "Our team is currently exploring a workflow that reconstructs real-world indoor environments in 3D and converts them into usable floor plans. My current focus is investigating how smartphones can be used to capture indoor spaces for 3D reconstruction.",
+          "We hope to make the transition from physical spaces to interactive digital environments more accessible, without relying entirely on manual measurements and drawing."
+        ]}]]
       ]
     },
     {
@@ -371,49 +394,50 @@ window.SITE = {
         alt: "Gameplay frame from Medievil",
         caption: "A glimpse into the world of Medievil."
       },
-      tags: ["Python", "Pygame", "Game Development", "Rapid Prototyping"],
+      headerLinks: [["GitHub", "https://github.com/MiohitoKiri5474/PyGame-Medieval"]],
       facts: [
-        ["Date", "August 2026"],
-        ["Duration", "2 weeks"],
-        ["Team", "<b>Yu-Yi Wei</b> · Kuan-Chi Lin · Yu-Hsiu Tai"],
-        ["Status", "Completed Prototype"],
-        ["Repository", '<a href="https://github.com/MiohitoKiri5474/PyGame-Medieval">GitHub ↗</a>']
+        ["Timeline", "Aug 2026 (2 weeks)"],
+        ["Team", "<b>Yu-Yi Wei</b>, Kuan-Chi Lin, Yu-Hsiu Tai"],
+        ["Tools", "Python, Pygame"],
+        ["Focus", "Game Development, Rapid Prototyping"],
+        ["Status", "Completed Prototype"]
       ],
       sections: [
         ["Overview", [
           "Medievil is a 2D medieval survival game developed by a team of three during an intensive two-week summer course, <em>Python Programming for Interactive Game Design</em>, at National Cheng Kung University.",
           "We wanted to create an engaging gameplay loop through resource management, survival challenges, and character interactions, encouraging players to keep progressing through the game."
         ]],
-        ["Core Gameplay", [
-          {heading: "Gather & Build", group: "medievil-gameplay", blocks: [
-            "During the day, players assign tasks such as chopping wood, mining, gathering food, and construction. Characters finish their current tasks before picking up new ones, allowing players to continuously assign work and accumulate resources.",
-            {figure: ["assets/medievil/daytime-tasks.png", "Daytime gameplay and task interface", "Assign tasks and gather resources during the day."], enlarge: true}
-          ]},
-          {heading: "Survive the Night", group: "medievil-gameplay", blocks: [
-            "At night, the focus shifts from resource management to survival. Players face enemies and gain opportunities to upgrade after the nighttime battles, preparing for the next cycle.",
-            {figure: ["assets/medievil/nighttime-survival.png", "Nighttime gameplay and survival interface", "Nighttime introduces enemies and survival challenges."], enlarge: true}
-          ]},
-          {heading: "Animal Companions", group: "medievil-gameplay medievil-animals", blocks: [
-            "Players can tame animals, keep them in enclosures, or have them follow the characters who tamed them. These interactions add variety to the survival experience.",
-            {figure: ["assets/medievil/animal-companions.png", "Animals and characters in the game world", "Tamed animals can follow characters or stay in enclosures."], enlarge: true}
-          ]}
-        ]],
-        ["My Contribution", [{list: [
+        ["My Role", [{list: [
           "<b>Gameplay Programming:</b> Implemented gameplay features in Python and Pygame, including the enemy spawning system.",
           "<b>Gameplay Balancing:</b> Adjusted parameters such as nighttime enemy spawn timing to refine difficulty and pacing.",
           "<b>UI Design:</b> Worked on interface layouts and the organization of gameplay information.",
           "<b>Asset Organization:</b> Organized game assets for integration into the project.",
           "<b>Collaborative Development:</b> Used GitHub extensively to coordinate development within a three-person team."
         ]}]],
-        ["From Prototype to Pitch", "At the end of the two-week course, we pitched our game and presented a live demo to an audience that included game industry professionals. We also showcased our playable prototype to attendees afterward."],
+        ["Core Gameplay", [
+          {heading: "Gather & Build", group: "medievil-gameplay", blocks: [
+            "During the day, players assign tasks such as chopping wood, mining, gathering food, and construction. Characters finish their current tasks before picking up new ones, allowing players to continuously assign work and accumulate resources.",
+            {figure: ["assets/medievil/daytime-tasks.webp", "Daytime gameplay and task interface", "Assign tasks and gather resources during the day."], enlarge: true}
+          ]},
+          {heading: "Survive the Night", group: "medievil-gameplay", blocks: [
+            "At night, the focus shifts from resource management to survival. Players face enemies and gain opportunities to upgrade after the nighttime battles, preparing for the next cycle.",
+            {figure: ["assets/medievil/nighttime-survival.webp", "Nighttime gameplay and survival interface", "Nighttime introduces enemies and survival challenges."], enlarge: true}
+          ]},
+          {heading: "Animal Companions", group: "medievil-gameplay medievil-animals", blocks: [
+            "Players can tame animals, keep them in enclosures, or have them follow the characters who tamed them. These interactions add variety to the survival experience.",
+            {figure: ["assets/medievil/animal-companions.png", "Animals and characters in the game world", "Tamed animals can follow characters or stay in enclosures."], enlarge: true}
+          ]}
+        ]],
+        ["Outcome", "At the end of the two-week course, we pitched our game and presented a live demo to an audience that included game industry professionals. We also showcased our playable prototype to attendees afterward."],
         ["Reflection", [
           "As my first Pygame project, Medievil challenged me to learn a new framework while developing a playable game within two weeks. Building on the GitHub collaboration experience I gained from Pizzalab, I became more comfortable with version control in a fast-paced team environment.",
           "I also learned to look beyond whether a feature worked: when enemies appear can influence the rhythm of a game, and the way information is arranged on screen can affect how easily players understand what is happening."
         ]],
-        ["Future Exploration", [{heading: "What if every playthrough felt a little different?", group: "medievil-future", blocks: [
+        ["What's Next", [
+          "> What if every playthrough felt a little different?",
           "I would like to explore unexpected events and animal companions with distinct personalities, creating more varied interactions between players and the game world. LLM-powered dialogue is one possible direction for future development.",
           "I am curious about what makes players want to return to a familiar world and discover something new."
-        ]}]]
+        ]]
       ]
     },
     {
@@ -424,13 +448,12 @@ window.SITE = {
       tagline: "Learning through materials, tools, and craftsmanship.",
       heroFigure: ["assets/woodworking/woodworking-bandsaw.webp", "Yu-Yi working with a bandsaw in the woodworking workshop."],
       facts: [
-        ["Timeline", "Sep. 2025 – Jan. 2026"],
+        ["Timeline", "Sep 2025 – Jan 2026"],
+        ["Team", "Individual fabrication (instructor-provided designs)"],
         ["Context", "Industrial Design Coursework, National Cheng Kung University"],
-        ["Type", "Individual Coursework"],
-        ["Status", "Completed"],
-        ["Role", "Individual fabrication (instructor-provided designs)"]
+        ["Focus", "Physical Fabrication, Woodworking, Joinery, Craftsmanship"],
+        ["Status", "Completed"]
       ],
-      tags: ["Physical Fabrication", "Woodworking", "Joinery", "Craftsmanship"],
       sections: [
         ["Overview", "Curious about woodworking, I took a hands-on course in the Department of Industrial Design. With no prior woodworking experience, I made a wooden picture frame and a bar stool based on instructor-provided designs, learning everything from material preparation to assembly and finishing."],
         ["Selected Works", [
@@ -469,12 +492,12 @@ window.SITE = {
             {figure: ["assets/woodworking/woodworking-notes-routing.webp", "Handwritten routing notes with diagrams and workshop photographs.", "Sketches and observations on routing techniques and tool operation."], enlarge: true}
           ]}
         ]],
-        ["Beyond Functionality", [
+        ["Reflection", [
           "Coming from an engineering background, I often focused on whether something worked. Spending time in the industrial design workshop made me appreciate how small details, from edge profiles to surface finishes, could change the way an object looks and feels.",
           "Beyond woodworking, this course introduced me to people and perspectives outside my own department. Through these connections, I came across an opportunity to join neXus — and perhaps gained the courage to give it a try.",
           "Looking back, a course I took simply out of curiosity became the beginning of a much broader exploration of engineering and design."
         ]],
-        ["Where It Led Me Next", [{projectLink: "nexus", text: "Exploring the intersection of engineering and industrial design.", label: "Explore neXus →"}]]
+        ["What's Next", [{projectLink: "nexus", text: "Exploring the intersection of engineering and industrial design.", label: "Explore neXus →"}]]
       ]
     }
   ]

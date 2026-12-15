@@ -12,7 +12,7 @@ const header = `<a class="skip" href="#main">Skip to content</a><header id="top"
     <svg width="35" height="39" viewBox="0 0 36 40" aria-hidden="true">
       <path d="M17 3 22 15 34 19 23 24 19 37 13 25 2 21 12 16Z"
         fill="#f9eda8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-    </svg>WEI, YU YI</a>
+    </svg>WEI, YU-YI</a>
   <nav aria-label="Main"><a href="${home}#about">About</a><a href="${home}#projects">Projects</a><a href="${home}#timeline">Journey</a><a href="cv.html"${page === 'cv' ? ' aria-current="page"' : ''}>CV</a></nav>
 </header>`;
 const featured = S.projects.filter(p => p.featured);
@@ -23,16 +23,6 @@ const contacts = `<div class="contacts">
   ${maybe(S.cv || (page === 'home' ? 'cv.html' : ''), cv => `<a href="${cv}">CV ↗</a>`)}
   <a href="${S.github}">GitHub ↗</a>
 </div>`;
-const profile = `<section id="about">
-  <div class="bio"><div><h2>About me</h2>${page === 'cv' ? `<p class="lead">${S.cvAbout}</p>` : S.about.map(text => `<p class="bio-copy">${text}</p>`).join('')}</div>
-  ${maybe(S.photo,src=>`<img src="${src}" alt="${S.photoAlt || S.name}">`)}</div>
-  <dl>${[['Education',S.major + ', ' + S.school + ' · ' + S.education],
-    ['Awards',S.awards],['Activities',S.activities],['Experience',S.experience],
-    ['Skills',S.skills],['Selected coursework',S.courses]].filter(([,v])=>v).map(([label,value]) =>
-    `<div id="${label.toLowerCase().split(' ')[0]}"><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-  ${contacts}
-</section>`;
-
 function video(src,p,label,media = {}) {
   const auto = media.autoplayLoop && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   return `<video controls playsinline preload="metadata" aria-label="${p.title} ${label}"
@@ -40,7 +30,7 @@ function video(src,p,label,media = {}) {
     ${media.autoplayLoop ? 'muted' : ''} ${auto ? 'autoplay loop' : ''}
     ${maybe(p.cover,cover=>`poster="${cover}"`)} src="${src}"></video>`;
 }
-const projectOrder = ['plantpet', 'pizzalab', 'nexus', 'maze', 'ai-accessibility', 'medieval', 'woodworking'];
+const projectOrder = ['plantpet', 'maze', 'pizzalab', 'nexus', 'ai-accessibility', 'medieval', 'woodworking'];
 const homeProjects = projectOrder.map(slug => ordered.find(project => project.slug === slug)).filter(Boolean);
 const journeyFields = [
   {color:'yellow', label:'Robotics & Physical Interaction', projects:['plantpet', 'nexus']},
@@ -227,7 +217,7 @@ function renderHome() {
 }
 
 // Homepage: these get large cards; the rest go in the smaller "More projects" grid.
-const featuredSlugs = ['plantpet', 'pizzalab', 'nexus'];
+const featuredSlugs = ['plantpet', 'pizzalab', 'nexus', 'maze'];
 const featuredHome = homeProjects.filter(p => featuredSlugs.includes(p.slug));
 const moreHome = homeProjects.filter(p => !featuredSlugs.includes(p.slug));
 function projectCard(p, large, lazy) {
@@ -262,12 +252,13 @@ function prose(body) {
     }
     if (block.youtubeEmbed) {
       const [title, id, caption] = block.youtubeEmbed;
-      return `<figure class="pizzalab-demo">
-        ${location.protocol === 'file:' ? '' : `<iframe title="${title}" src="https://www.youtube-nocookie.com/embed/${id}"
+      return `<figure class="study-youtube${block.verticalVideo ? ' study-youtube-vertical' : ''}">
+        ${block.videoHeading ? `<h3>${title}</h3>` : ''}
+        <iframe title="${title}" src="https://www.youtube-nocookie.com/embed/${id}"
           loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen"
-          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`}
-        <figcaption>${caption}</figcaption>
-        <a href="https://youtu.be/${id}" target="_blank" rel="noopener noreferrer">Watch the demo on YouTube ↗</a>
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        ${maybe(caption, text => `<figcaption>${text}</figcaption>`)}
+        ${block.videoFallback ? `<a href="https://youtu.be/${id}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>` : ''}
       </figure>`;
     }
     if (block.poster) {
@@ -352,7 +343,7 @@ function renderProject() {
   const next = homeProjects[(homeProjects.indexOf(p)+1)%homeProjects.length];
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
-  const studyClass = p.caseStudyClass ? `editorial-study ${p.caseStudyClass}` : p.editorial ? 'editorial-study nexus-portfolio' : p.roleItems ? 'editorial-study' : '';
+  const studyClass = p.caseStudyClass ? `editorial-study ${p.caseStudyClass}` : p.editorial ? 'editorial-study nexus-portfolio' : '';
   const heroVideo = maybe(p.heroVideo, media => `<figure class="study-hero-video">
     ${maybe(p.tags?.length, () => `<p class="mono">${p.tags.join(' · ')}</p>`)}
     ${video(media.src, {...p, cover:media.poster}, 'gameplay', media)}
@@ -362,19 +353,17 @@ function renderProject() {
     <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
     ${maybe(p.awardInHeader && p.award,a=>`<mark>${a}</mark>`)}
-    ${paragraph(p.deck || (p.roleItems ? p.summary : ''))}
+    ${paragraph(p.deck)}
     ${maybe(p.headerLinks?.length, () => `<div class="study-actions">${p.headerLinks.map(([label, href]) =>
       `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}</div>`)}
     </div>
-    ${p.heroVideo?.afterFacts ? '' : heroVideo}
+    ${heroVideo}
     ${maybe(p.heroFigure, img => `<div class="study-hero">${figure(img, '', {eager: Boolean(p.caseStudyClass)})}</div>`)}
     <div class="spread">${picture(p)}<div>
     ${p.facts?.length ? facts(p.facts) : maybe(p.contribution || p.role, role=>`<h2>My role</h2><p>${role}</p>`)}
     ${!p.heroVideo ? maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`) : ''}
     ${p.awardInHeader || p.facts?.some(([label]) => label === 'Recognition') ? '' : maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
     </div></div>
-    ${p.heroVideo?.afterFacts ? heroVideo : ''}
-    ${maybe(p.roleItems?.length,()=>section('My Role',paragraph(p.roleIntro)+prose([{list:p.roleItems}])))}
     ${p.storyboardSection ? '' : storyboard(p)}
     ${section('Demo Video',maybe(demo,src=>video(src,p,'demo')))}
     ${section('Research Question',paragraph(p.question))}
@@ -389,8 +378,16 @@ function renderProject() {
 
 function renderCV(){
   document.title = S.name + ' · CV';
-  return `<article><button onclick="window.print()">Print / Save PDF</button><h1>${S.name}</h1>${profile}<h2>Projects</h2>
-    ${ordered.filter(p => !p.customEnding).map(p=>`<h3><a href="${url(p)}">${p.title}</a></h3><p>${p.summary || ""} ${p.contribution || p.role || ''}</p>`).join('')}</article>`;
+  // Most phones cannot show a PDF inside a page, so they get pictures of the same pages.
+  const showPdf = navigator.pdfViewerEnabled && matchMedia('(min-width:741px) and (pointer:fine)').matches;
+  return `<section class="cv" aria-labelledby="cv-title">
+    <div class="cv-head"><h1 id="cv-title">CV</h1>
+      <div class="cv-links"><a href="${S.cvPdf}" target="_blank" rel="noopener">Open PDF ↗</a>
+      <a href="${S.cvPdf}" download>Download ↓</a>
+      <a href="mailto:${S.email}">Email ↗</a></div></div>
+    ${showPdf ? `<iframe class="cv-pdf" src="${S.cvPdf}#toolbar=0&navpanes=0&view=FitH" title="CV of ${S.name}, PDF in Traditional Chinese"></iframe>`
+      : S.cvPages.map((src, i) => `<img class="cv-page" src="${src}" alt="Page ${i + 1} of the CV. The PDF link above has selectable text." width="1405" height="1988">`).join('')}
+  </section>`;
 }
 document.body.innerHTML = header + '<main id="main" tabindex="-1">' +
   (page==='project' ? renderProject() : page==='cv' ? renderCV() : renderHome()) +
