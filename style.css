@@ -349,8 +349,8 @@ a.journey-row:is(:hover,:focus-visible) .journey-brush {filter:saturate(1.35) br
   .home-projects {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:740px) {
-  body[data-page="home"] header {gap:10px;height:auto;min-height:72px;flex-wrap:wrap;padding:10px 0}
-  body[data-page="home"] nav {gap:clamp(9px,3vw,16px)}
+  header {gap:10px;height:auto;min-height:72px;flex-wrap:wrap;padding:10px 0}
+  nav {gap:clamp(9px,3vw,16px)}
   #about.home-about {grid-template-columns:1fr;gap:25px;padding:30px 0}
   .home-portrait {justify-self:start;max-width:250px}
   .home-section {padding:22px 0 32px}
@@ -533,7 +533,7 @@ nav a,footer a,.contacts a {display:inline-flex;align-items:center;min-height:44
   --star-shape:polygon(50% 0,63% 36%,100% 46%,68% 62%,58% 100%,40% 68%,0 55%,36% 41%);
 }
 body[data-page="home"] {font-family:var(--body-font);overflow-x:clip}
-body[data-page="home"] nav,.journey-name {font-family:var(--body-font);font-weight:600}
+nav,.journey-name {font-family:var(--body-font);font-weight:600}
 #about.home-about {position:relative;isolation:isolate;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:3%}
 body[data-page="home"] #about.home-about::before {
   content:"";position:absolute;z-index:-1;inset:0 0 0 60%;transform:none;
@@ -638,3 +638,9 @@ body[data-page="home"] #about.home-about::before {
   .home-more .home-project-placeholder {width:100%;aspect-ratio:auto;min-height:88px;align-self:stretch}
   .home-more small {font-size:12px}
 }
+
+nav a[aria-current="page"] {text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.home-project small {font-size:13px}
+.pizzalab-study .study-hero img {border-radius:5px}
+/* Narrow phones: keep the four menu links on one line */
+@media(max-width:380px) {nav {gap:10px;font-size:14px}}

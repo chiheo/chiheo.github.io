@@ -15,9 +15,7 @@ const header = `<a class="skip" href="#main">Skip to content</a><header id="top"
         <path d="M3 11h6m-6 6h6m-6 6h6m-6 6h6m6-14v2m9-2v2m-9 5q5 6 10 0" fill="none"/>
       </g>
     </svg>${S.name}</a>
-  <nav>${page === 'home'
-    ? '<a href="#about">About</a><a href="#projects">Projects</a><a href="#timeline">Journey</a><a href="cv.html">CV</a>'
-    : `<a href="${home}#projects">Work</a><a href="${home}#about">About</a><a href="${S.github}">GitHub ↗</a>`}</nav>
+  <nav aria-label="Main"><a href="${home}#about">About</a><a href="${home}#projects">Projects</a><a href="${home}#timeline">Journey</a><a href="cv.html"${page === 'cv' ? ' aria-current="page"' : ''}>CV</a></nav>
 </header>`;
 const featured = S.projects.filter(p => p.featured);
 const more = S.projects.filter(p => !p.featured);
@@ -173,7 +171,7 @@ function projectCard(p, large, lazy) {
   return `<a class="home-project${large ? ' is-featured' : ''}" href="${url(p)}">
     ${visual}
     <div class="home-project-copy">
-      <small>${[p.projectType, p.status].filter(Boolean).join(' · ')}</small>
+      <small>${p.cardLabel || [p.projectType, p.status].filter(Boolean).join(' · ')}</small>
       <h3>${p.title} <span aria-hidden="true">↗</span></h3>
       ${maybe(p.summary,s=>`<p>${s}</p>`)}
       ${maybe(p.role,r=>`<b>${r}</b>`)}
@@ -280,10 +278,10 @@ function storyboard(p) {
 function renderProject() {
   const id = new URLSearchParams(location.search).get('id');
   const p = ordered.find(item=>item.slug.toLowerCase()===(id || '').toLowerCase());
-  if(!p) return '<h2>Project not found</h2><a href="index.html#projects">← All work</a>';
+  if(!p) return '<h2>Project not found</h2><a href="index.html#projects">← All projects</a>';
   document.title = p.title + ' · ' + S.name;
-  const recommendations = ordered.filter(project => homeProjects.includes(project) && !project.customEnding);
-  const next = recommendations[(recommendations.indexOf(p)+1)%recommendations.length];
+  // Same order as the homepage cards; the last project loops back to the first.
+  const next = homeProjects[(homeProjects.indexOf(p)+1)%homeProjects.length];
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
   const studyClass = p.caseStudyClass ? `editorial-study ${p.caseStudyClass}` : p.editorial ? 'editorial-study nexus-portfolio' : p.roleItems ? 'editorial-study' : '';
@@ -292,9 +290,10 @@ function renderProject() {
     ${video(media.src, {...p, cover:media.poster}, 'gameplay', media)}
     ${maybe(media.caption, caption => `<figcaption>${caption}</figcaption>`)}
   </figure>`);
-  return `<article class="${studyClass}"><a href="index.html#projects">← All work</a>
+  return `<article class="${studyClass}"><a href="index.html#projects">← All projects</a>
     <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
+    ${maybe(p.awardInHeader && p.award,a=>`<mark>${a}</mark>`)}
     ${paragraph(p.deck || (p.roleItems ? p.summary : ''))}
     ${maybe(p.headerLinks?.length, () => `<div class="study-actions">${p.headerLinks.map(([label, href]) =>
       `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}</div>`)}
@@ -304,7 +303,7 @@ function renderProject() {
     <div class="spread">${picture(p)}<div>
     ${p.facts?.length ? facts(p.facts) : maybe(p.contribution || p.role, role=>`<h2>My role</h2><p>${role}</p>`)}
     ${!p.heroVideo ? maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`) : ''}
-    ${p.facts?.some(([label]) => label === 'Recognition') ? '' : maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
+    ${p.awardInHeader || p.facts?.some(([label]) => label === 'Recognition') ? '' : maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
     </div></div>
     ${p.heroVideo?.afterFacts ? heroVideo : ''}
     ${maybe(p.roleItems?.length,()=>section('My Role',paragraph(p.roleIntro)+prose([{list:p.roleItems}])))}
@@ -317,7 +316,7 @@ function renderProject() {
     ${section('Technical Architecture',paragraph(p.architecture))}
     ${section('Reflection',paragraph(p.reflection))}
     ${section('Links',links(p.references))}
-    ${p.customEnding ? '' : maybe(next, project => `<a href="${url(project)}">Next project · ${project.title} →</a>`)}</article>`;
+    <a href="${url(next)}">Next project · ${next.title} →</a></article>`;
 }
 
 function renderCV(){

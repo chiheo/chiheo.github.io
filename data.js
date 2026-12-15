@@ -37,15 +37,18 @@ window.SITE = {
       role: "User research & VR development",
       summary: "In this VR game, players throw pizzas to customers, matching each order and judging how far to throw.",
       tagline: "Turning exercise into a playful experience worth remembering.",
-      deck: "Pizzalab is a VR exercise game inspired by frisbee throwing. Players become employees of an alien pizza restaurant, delivering pizzas to customers while dodging angry customers' returning throws. Through physical movement, playful challenges, and personalized feedback, we explored how exercise could become an enjoyable experience rather than simply a measure of performance.",
+      deck: "Pizzalab is a VR exercise game inspired by frisbee throwing. Players work at an alien pizza restaurant, delivering orders while dodging the pizzas angry customers throw back.",
+      heroFigure: ["assets/pizzalab/Pizzalab_hero.webp", "Three in-game photos: a customer hit by a flying pizza, a customer with cheese on his head, and a restaurant floor covered in sauce", "In-game photos from one of my own chaotic shifts."],
+      headerLinks: [
+        ["Watch Demo", "https://youtu.be/xnFiFFxm-k8"],
+        ["GitHub", "https://github.com/KendellHsu/Pizzala"]
+      ],
       cardCover: {cover: "pizza.svg", alt: "Illustration of a slice of pizza flying through the air"},
-      award: "Best Demo Award · OpenHCI 2026",
+      award: "Best Demo Award · OpenHCI 2026", awardInHeader: true,
       facts: [
-        ["Timeline", "June – July 2026"], ["Context", "OpenHCI ’26"], ["Status", "Completed"],
-        ["Recognition", "Best Demo Award"], ["Tools", "Unity, C#, Google APIs"],
+        ["Timeline", "June – July 2026"], ["Context", "OpenHCI ’26"], ["Tools", "Unity, C#, Google APIs"],
         ["Focus", "HCI, VR, Embodied Interaction, Personalized Feedback"],
-        ["Team", "Ping-Jhao Hsu, <b>Yu-Yi Wei</b>, Yen-Ning Huang, Yen-Chia Feng, Hsuan Ou Yang"],
-        ["GitHub", '<a href="https://github.com/KendellHsu/Pizzala">GitHub ↗</a>']
+        ["Team", "Ping-Jhao Hsu, <b>Yu-Yi Wei</b>, Yen-Ning Huang, Yen-Chia Feng, Hsuan Ou Yang"]
       ],
       sections: [
         ["Demo", [{youtubeEmbed: ["Pizzalab demo", "xnFiFFxm-k8", "A demonstration of Pizzalab's gameplay and interactive experience."]}]],
@@ -71,9 +74,8 @@ window.SITE = {
           "<b>We wanted players to leave with a story, rather than just a score.</b>",
           {group: "pizzalab-feedback", blocks: [
             {figure: ["assets/pizzalab/Pizzalab_personal_portrait.png", "Yu-Yi’s clay-style character portrait with a personalized title and hashtags", "My personalized clay-style portrait, with a playful title and hashtags generated from the game experience."], enlarge: true},
-            {figure: ["assets/pizzalab/Pizzalab_personal_scene.png", "A captured scene from inside the Pizzalab restaurant", "A snapshot of the restaurant, preserving the traces of my chaotic shift."], enlarge: true}
-          ]},
-          {figure: ["assets/pizzalab/Pizzalab_personal_bossnote.png", "Personalized written feedback from the in-game boss", "A humorous AI-generated review of my gameplay performance."], enlarge: true}
+            {figure: ["assets/pizzalab/Pizzalab_personal_bossnote.png", "Personalized written feedback from the in-game boss", "A humorous AI-generated review of my gameplay performance."], enlarge: true}
+          ]}
         ]],
         ["Final Outcome", [
           "Pizzalab was demonstrated at OpenHCI '26 and received the Best Demo Award. One memorable moment was seeing a generated clay-style portrait that closely resembled a judge who had tried the game. It was fun to see the virtual experience become something recognizable that players could keep.",
@@ -92,7 +94,8 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "plantpet", title: "PlantPet", category: "Robotics", status: "In progress",
-      projectType: "Coursework · Robotics", startDate: "2026-09", endDate: "Present",
+      projectType: "Coursework · Robotics", cardLabel: "Robotics · In progress", startDate: "2026-09", endDate: "Present",
+      role: "Concept, sensor circuits & hardware integration",
       summary: "A robotic planter designed to seek light and water, respond to human presence, and exhibit pet-like behaviors.",
       tagline: "A little plant with a life of its own.",
       heroFigure: ["assets/plantpet/plantpet_concept.png", "Hand-drawn concept sketches of the wheeled PlantPet robot and its separate watering station", "My early concept sketches of PlantPet and its watering station."],
@@ -136,7 +139,7 @@ window.SITE = {
     },
     {
       slug: "maze", title: "ML-Agents Maze", category: "Reinforcement learning", status: "Core Study Completed",
-      projectType: "Self-initiated Research Project", startDate: "2026-01", endDate: "2026-09",
+      projectType: "Self-initiated Research Project", cardLabel: "Self-initiated research", startDate: "2026-01", endDate: "2026-09",
       caseStudyClass: "maze-study",
       summary: "How much of a maze does an agent need to see? We compared six ways of sensing the same environment and tested the trained agents on 200 unseen mazes.",
       tagline: "Exploring Perception and Learning in Autonomous Navigation",
@@ -211,7 +214,7 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "nexus", title: "neXus", category: "Physical interaction", status: "Completed",
-      projectType: "Interdisciplinary Collaboration", startDate: "2025-07", endDate: "2026-06",
+      projectType: "Interdisciplinary Collaboration", cardLabel: "Collaboration · Completed", startDate: "2025-07", endDate: "2026-06",
       role: "Sensors & web development",
       summary: "Our interdisciplinary team combined air, mist, light, sound and heat in a multisensory installation.",
       contribution: "I worked on sensor integration and contributed to the website.",
@@ -273,7 +276,7 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "ai-accessibility", title: "LifeTwin", status: "In Development",
-      projectType: "Interdisciplinary Engineering & Interaction Design", startDate: "2026-11", endDate: "Present",
+      projectType: "Interdisciplinary Engineering & Interaction Design", cardLabel: "Competition · Ongoing", startDate: "2026-11", endDate: "Present",
       caseStudyClass: "lifetwin-study",
       role: "Project Manager & Geometry Engine Developer",
       summary: "LifeTwin is an interactive web-based system that explores home accessibility through personalized simulations of everyday life.",
@@ -350,7 +353,7 @@ window.SITE = {
     },
     {
       slug: "medieval", title: "Medievil", category: "Game development", status: "Completed Prototype",
-      projectType: "Coursework · Game Development", startDate: "2026-08", sideProject: true,
+      projectType: "Coursework · Game Development", cardLabel: "Coursework · Prototype", startDate: "2026-08", sideProject: true,
       caseStudyClass: "medievil-study",
       summary: "A team-built 2D survival game with a day–night cycle, hunger, monsters and pets.",
       tagline: "A medieval survival game built in two weeks.",
@@ -407,7 +410,7 @@ window.SITE = {
     },
     {
       slug: "woodworking", title: "Woodworking", status: "Completed",
-      projectType: "Individual Coursework", startDate: "2025-09", endDate: "2026-01",
+      projectType: "Individual Coursework", cardLabel: "Coursework · Completed", startDate: "2025-09", endDate: "2026-01",
       caseStudyClass: "woodworking-study", customEnding: true,
       summary: "A hands-on exploration of woodworking, craftsmanship, and the creative possibilities of making mistakes.",
       tagline: "Learning through materials, tools, and craftsmanship.",

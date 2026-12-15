@@ -1,0 +1,74 @@
+/* Section-to-section feel: sticky menu, full-width section colors, title highlight, page fade.
+   To undo everything, delete sections.css and sections.js and their lines in the three HTML files. */
+body[data-page="home"] {--bar:72px;--section-tint:#f2eee2}
+
+/* 1. Sticky menu that marks the current section */
+body[data-page="home"] header {
+  position:sticky;top:0;z-index:20;height:var(--bar);min-height:0;flex-wrap:nowrap;padding:0;border:0;
+  background:var(--paper);box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax);
+}
+body[data-page="home"] header::after {
+  content:"";position:absolute;inset:auto 0 0;height:1px;background:#cecfc5;
+  box-shadow:0 0 0 100vmax #cecfc5;clip-path:inset(0 -100vmax);
+}
+body[data-page="home"] #about.home-about {border-top:0}
+body[data-page="home"] nav a {position:relative;text-decoration:none}
+body[data-page="home"] nav a::after {
+  content:"";position:absolute;left:-3px;right:-3px;bottom:7px;height:5px;border-radius:3px;
+  background:var(--star-yellow);transform:scaleX(0);transform-origin:left;
+}
+body[data-page="home"] nav a:is(:hover,[aria-current])::after {transform:none}
+html:has(body[data-page="home"]) {scroll-padding-top:72px}
+
+/* 2. Full-width section colors */
+body[data-page="home"] .home-section {
+  margin:0;border:0;padding:56px 0 72px;scroll-margin-top:0;
+}
+body[data-page="home"] #projects {
+  background:var(--section-tint);box-shadow:0 0 0 100vmax var(--section-tint);clip-path:inset(0 -100vmax);
+}
+body[data-page="home"] .home-project {background:var(--paper)}
+
+/* 3. Highlighter stroke under section titles, drawn once (titles stay visible without it) */
+.draw-title .offset-title::before {clip-path:inset(0 100% 0 0)}
+.draw-title .is-seen .offset-title::before {clip-path:inset(0)}
+
+@media(prefers-reduced-motion:no-preference) {
+  html:has(body[data-page="home"]) {scroll-behavior:smooth}
+  body[data-page="home"] nav a::after {transition:transform .25s ease-out}
+  .draw-title .is-seen .offset-title::before {transition:clip-path .55s .1s ease-out}
+  /* 4. Soft fade between pages (browsers without support just load normally) */
+  @view-transition {navigation:auto}
+}
+@media(max-width:740px) {
+  body[data-page="home"] {--bar:60px}
+  html:has(body[data-page="home"]) {scroll-padding-top:60px}
+  body[data-page="home"] .home-section {padding:40px 0 48px}
+}
+
+/* 5. Sliding sheets: a finished section holds still while the next one slides over it.
+   sections.js adds .slide (never for visitors who prefer reduced motion).
+   --lift goes 1 to 0 as a sheet arrives; --swing follows it on a spring, so it sways past level. */
+.slide .section-stop {height:var(--hold,0px)}
+.slide body[data-page="home"] #about.home-about {position:sticky;top:var(--pin,0px);z-index:1}
+.slide body[data-page="home"] .home-section {
+  position:relative;z-index:3;isolation:isolate;background:none;box-shadow:none;clip-path:none;
+}
+.slide body[data-page="home"] #projects {position:sticky;top:var(--pin,0px);z-index:2;--sheet:var(--section-tint)}
+.slide body[data-page="home"] .home-section::before {
+  content:"";position:absolute;z-index:-1;inset:0 calc((100% - var(--page,100vw))/2);pointer-events:none;
+  background:var(--sheet,var(--paper));
+  border-radius:50% 50% 0 0 / calc(var(--lift,0)*64px) calc(var(--lift,0)*64px) 0 0;
+  box-shadow:0 -10px 28px rgb(36 36 33 / calc(var(--lift,0)*.2));
+  transform:skewY(calc(var(--swing,0)*1.8deg));
+}
+.slide body[data-page="home"] .home-section > h2 {
+  transform:rotate(calc(var(--swing,0)*5deg));transform-origin:0 0;
+}
+@media(max-width:740px) {
+  .slide body[data-page="home"] .home-section::before {
+    border-radius:50% 50% 0 0 / calc(var(--lift,0)*32px) calc(var(--lift,0)*32px) 0 0;
+    transform:skewY(calc(var(--swing,0)*3deg));
+  }
+}
+.slide .home-section:focus,.slide .home-about:focus {outline:0}
