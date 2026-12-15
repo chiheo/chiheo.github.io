@@ -283,6 +283,8 @@ function prose(body) {
         ${paragraph(block.text)}<a href="${url(item)}">${block.label}</a></div>`);
     }
     if (block.list) return `<ul>${block.list.map(item => `<li>${item}</li>`).join('')}</ul>`;
+    if (block.definitions) return `<dl>${block.definitions.map(([label, text]) =>
+      `<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl>`;
     if (block.youtube) return youtubeLink(block.youtube);
     if (block.architecture) return architectureFigure(block.architecture);
     return `<table class="results-table">

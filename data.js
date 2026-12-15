@@ -483,6 +483,20 @@ window.SITE = {
             {figure: ["assets/woodworking/woodworking-preparation.webp", "Yu-Yi preparing material at a workbench.", "Preparing and measuring materials."]},
             {figure: ["assets/woodworking/woodworking-router.webp", "Yu-Yi using a handheld router on a wooden component.", "Refining a wooden component with a router."]},
             {figure: ["assets/woodworking/woodworking-clamping.webp", "Yu-Yi securing a wooden workpiece with a clamp.", "Securing a workpiece before machining."]}
+          ]},
+          {heading: "Tools & Equipment", group: "woodworking-tools", blocks: [
+            "During the woodworking course, I gained hands-on experience with a range of workshop tools, from material preparation and cutting to joinery, assembly, and surface finishing.",
+            {definitions: [
+              ["Material Preparation", "Jointer, Thickness Planer"],
+              ["Cutting", "Table Saw, Bandsaw, Miter Saw, Scroll Saw"],
+              ["Routing & Shaping", "Trim Router, Router Table, Horizontal Spindle Moulder"],
+              ["Drilling & Joinery", "Vertical Drill Press, Horizontal Boring Machine, Domino Joiner, Biscuit Joiner"],
+              ["Sanding & Finishing", "Belt Sander, Power Sander"],
+              ["Assembly", "Woodworking Clamps, Hand Tools"]
+            ]}
+          ]},
+          {heading: "Fabrication Techniques", group: "woodworking-techniques", blocks: [
+            {list: ["Material Preparation", "Template-based Fabrication", "Dowel Joinery", "Domino Joinery", "Biscuit Joinery", "Routing", "Dry Fitting", "Assembly", "Surface Finishing"]}
           ]}
         ]],
         ["Workshop Notebook", [

@@ -637,6 +637,15 @@ article .study-actions a:hover,article a.study-document:hover {box-shadow:none}
 .woodworking-accent {background:var(--wash);border-radius:99px;padding:3px 12px;font-weight:700}
 .woodworking-frame {max-width:360px;margin-top:34px}
 .woodworking-study .related-project {width:fit-content;border-left:4px solid var(--yellow);padding:10px 0 10px 16px}
+.woodworking-tools,.woodworking-techniques {margin-top:30px}
+.woodworking-tools dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:16px 0 0}
+.woodworking-tools dl div {display:block;border-top:2px solid var(--yellow);padding:9px 0 0}
+.woodworking-tools dd {margin:4px 0 0;font-size:15px}
+.woodworking-techniques ul {display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0}
+.woodworking-techniques li {background:color-mix(in srgb,var(--yellow) 45%,transparent);border-radius:5px;padding:3px 8px;font-size:14px}
+@media(max-width:740px) {
+  .woodworking-tools dl {grid-template-columns:1fr}
+}
 @media(max-width:740px) {
   .woodworking-stool-story,.woodworking-process,.woodworking-notebook {grid-template-columns:1fr}
   .woodworking-process figure:nth-child(3) {grid-column:auto;grid-row:auto}
