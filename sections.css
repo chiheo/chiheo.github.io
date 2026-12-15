@@ -12,12 +12,13 @@ body[data-page="home"] header::after {
   box-shadow:0 0 0 100vmax #cecfc5;clip-path:inset(0 -100vmax);
 }
 body[data-page="home"] #about.home-about {border-top:0}
-body[data-page="home"] nav a {position:relative;text-decoration:none}
-body[data-page="home"] nav a::after {
-  content:"";position:absolute;left:-3px;right:-3px;bottom:7px;height:5px;border-radius:3px;
-  background:var(--star-yellow);transform:scaleX(0);transform-origin:left;
+body[data-page] nav a {position:relative;text-decoration:none}
+body[data-page] nav a::after {
+  content:"";position:absolute;left:-3px;right:-3px;bottom:4px;height:8px;border-radius:4px;
+  background:var(--trail-halo);
+  clip-path:inset(0 100% 0 0);
 }
-body[data-page="home"] nav a:is(:hover,[aria-current])::after {transform:none}
+body[data-page] nav a:is(:hover,[aria-current])::after {clip-path:inset(0)}
 html:has(body[data-page="home"]) {scroll-padding-top:72px}
 
 /* 2. Full-width section colors */
@@ -27,16 +28,21 @@ body[data-page="home"] .home-section {
 body[data-page="home"] #projects {
   background:var(--section-tint);box-shadow:0 0 0 100vmax var(--section-tint);clip-path:inset(0 -100vmax);
 }
+/* My Journey is one night sky: title, constellation, reflection and North Star share the same blue. */
+body[data-page="home"] #timeline {
+  color:var(--paper);background:var(--sky);box-shadow:0 0 0 100vmax var(--sky);clip-path:inset(0 -100vmax);
+}
+#timeline {--trail-halo:#ffffff4d}
 body[data-page="home"] .home-project {background:var(--paper)}
 
-/* 3. Highlighter stroke under section titles, drawn once (titles stay visible without it) */
+/* 3. Soft underline under section titles, drawn once (titles stay visible without it) */
 .draw-title .offset-title::before {clip-path:inset(0 100% 0 0)}
 .draw-title .is-seen .offset-title::before {clip-path:inset(0)}
 
 @media(prefers-reduced-motion:no-preference) {
   html:has(body[data-page="home"]) {scroll-behavior:smooth}
-  body[data-page="home"] nav a::after {transition:transform .25s ease-out}
-  .draw-title .is-seen .offset-title::before {transition:clip-path .55s .1s ease-out}
+  body[data-page] nav a::after {transition:clip-path .3s ease-out}
+  .draw-title .is-seen .offset-title::before {transition:clip-path .7s .1s ease-out}
   /* 4. Soft fade between pages (browsers without support just load normally) */
   @view-transition {navigation:auto}
 }
@@ -55,8 +61,10 @@ body[data-page="home"] .home-project {background:var(--paper)}
   position:relative;z-index:3;isolation:isolate;background:none;box-shadow:none;clip-path:none;
 }
 .slide body[data-page="home"] #projects {position:sticky;top:var(--pin,0px);z-index:2;--sheet:var(--section-tint)}
+.slide body[data-page="home"] #timeline {--sheet:var(--sky)}
+.slide body[data-page="home"] :is(#projects,#timeline) {background:none;box-shadow:none;clip-path:none}
 .slide body[data-page="home"] .home-section::before {
-  content:"";position:absolute;z-index:-1;inset:0 calc((100% - var(--page,100vw))/2);pointer-events:none;
+  content:"";position:absolute;z-index:-1;inset:-2px calc((100% - var(--page,100vw))/2) 0;pointer-events:none;
   background:var(--sheet,var(--paper));
   border-radius:50% 50% 0 0 / calc(var(--lift,0)*64px) calc(var(--lift,0)*64px) 0 0;
   box-shadow:0 -10px 28px rgb(36 36 33 / calc(var(--lift,0)*.2));

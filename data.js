@@ -5,6 +5,14 @@ window.SITE = {
   github: "https://github.com/chiheo",
   school: "National Cheng Kung University",
   major: "Engineering Science",
+  homePortrait: "assets/chiheo_portrait.webp",
+  homeAbout: [
+    "I'm a <b>fourth-year undergraduate student</b> in the Department of Engineering Science at <b>National Cheng Kung University (NCKU)</b>, Taiwan, expecting to graduate in June 2028.",
+    "My interdisciplinary engineering background allows me to explore ideas through both software and hardware. I enjoy building things, experimenting with unfamiliar technologies, and collaborating with people from different backgrounds.",
+    "My current interests lie in <b>Human-Computer Interaction (HCI), robotics, tangible interaction, and physical computing</b>. I'm particularly curious about how technology can create new ways for people to interact with the world.",
+    "I love learning through making, discovering unexpected possibilities, and occasionally stepping outside my comfort zone just to see what happens.",
+    "Outside of engineering, I enjoy woodworking, a good cup of coffee, and conversations that introduce me to new perspectives."
+  ],
   // One-line positioning statement under the homepage greeting
   headline: "Exploring HCI and robotics through prototypes that move, sense, and respond.",
   intro: [
@@ -32,7 +40,7 @@ window.SITE = {
     {
       featured: true,
       slug: "pizzalab", title: "Pizzalab", category: "VR game", status: "Completed",
-      projectType: "Workshop · OpenHCI", startDate: "2026-06", endDate: "2026-07",
+      projectType: "Workshop · OpenHCI", startDate: "2026-06", endDate: "2026-07", trailMonths: 0.75,
       caseStudyClass: "pizzalab-study",
       role: "User research & VR development",
       summary: "In this VR game, players throw pizzas to customers, matching each order and judging how far to throw.",
@@ -214,7 +222,7 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "nexus", title: "neXus", category: "Physical interaction", status: "Completed",
-      projectType: "Interdisciplinary Collaboration", cardLabel: "Collaboration · Completed", startDate: "2025-07", endDate: "2026-06",
+      projectType: "Interdisciplinary Collaboration", cardLabel: "Collaboration · Completed", startDate: "2026-03", endDate: "2026-05",
       role: "Sensors & web development",
       summary: "Our interdisciplinary team combined air, mist, light, sound and heat in a multisensory installation.",
       contribution: "I worked on sensor integration and contributed to the website.",
@@ -223,7 +231,7 @@ window.SITE = {
       deck: "A modular multisensory exhibition system.",
       heroFigure: ["assets/nexus/nexus-hero.webp", "Five cylindrical sensory units on stepped display stands beside the neXus logo", "Product rendering of the five modular sensory units."],
       facts: [
-        ["Timeline", "Jul 2025 – Jun 2026"],
+        ["Timeline", "Mar – May 2026"],
         ["Team", "4 Designers, 2 Engineering Collaborators"],
         ["Tools", "ESP8266 · Wi-Fi · Electronic Circuits · Web Development"]
       ],

@@ -5,14 +5,14 @@ const SWAY = 3;
 // How far away a section starts pulling you in, as a share of the screen: 0.3 is gentle, 0.55 is strong.
 const PULL = 0.55;
 
-// Homepage only: marks the current section in the menu and draws each title's highlight once.
+// Homepage only: marks the current section in the menu and draws each title's underline once.
 if (document.body.dataset.page === 'home') {
   const bar = document.querySelector('header');
   const items = [...document.querySelectorAll('nav a[href^="#"]')]
     .map(link => ({link, section: document.querySelector(link.hash)}))
     .filter(item => item.section);
 
-  // Give the Journey title the same highlighter stroke as Projects.
+  // Give the Journey title the same underline as Projects.
   const journey = document.querySelector('#timeline-title');
   if (journey && !journey.querySelector('.offset-title')) {
     const stroke = document.createElement('span');
@@ -45,7 +45,8 @@ if (document.body.dataset.page === 'home') {
     history.replaceState(null, '', location.pathname + location.search);
   }));
 
-  if (SLIDING_SHEETS && !matchMedia('(prefers-reduced-motion: reduce)').matches) slideSections(bar, items.map(item => item.section));
+  const sheets = [...document.querySelectorAll('main > :is(.home-about, .home-section)')];
+  if (SLIDING_SHEETS && !matchMedia('(prefers-reduced-motion: reduce)').matches) slideSections(bar, sheets);
 }
 
 function slideSections(bar, sections) {
@@ -60,15 +61,25 @@ function slideSections(bar, sections) {
     section.before(stop);
     return {section, stop, previous: sections[i], swing: 0, speed: 0, lift: 0};
   });
+  // A short last section cannot reach the menu bar, so it lands at the end of the page instead.
+  const pageEnd = () => root.scrollHeight - innerHeight;
   const startOf = section => {
     const sheet = sheets.find(item => item.section === section);
-    return sheet ? sheet.stop.getBoundingClientRect().bottom + scrollY - bar.offsetHeight : 0;
+    return sheet ? Math.min(pageEnd(), sheet.stop.getBoundingClientRect().bottom + scrollY - bar.offsetHeight) : 0;
   };
 
   // Hold each section once its end is on screen; tall ones get a short pause before the next slides in.
   const measure = () => {
     root.style.setProperty('--page', `${root.clientWidth}px`);
-    sheets.forEach(({previous, stop}) => {
+    sheets.forEach(sheet => {
+      const {section, previous, stop} = sheet;
+      // A last section shorter than the screen just follows on, instead of half covering the one before it.
+      sheet.short = section === sections.at(-1) && section.offsetHeight < innerHeight - bar.offsetHeight;
+      if (sheet.short) {
+        previous.style.setProperty('--pin', '-9999px');
+        stop.style.setProperty('--hold', '0px');
+        return;
+      }
       const pin = Math.min(bar.offsetHeight, innerHeight - previous.offsetHeight);
       previous.style.setProperty('--pin', `${pin}px`);
       stop.style.setProperty('--hold', pin < bar.offsetHeight ? `${Math.round(innerHeight * 0.28)}px` : '0px');
@@ -78,11 +89,11 @@ function slideSections(bar, sections) {
 
   let frame = 0, last = 0;
   const tick = now => {
-    const dt = Math.min((now - last) / 1000 || 0.016, 0.032);
+    const dt = Math.max(0, Math.min((now - last) / 1000 || 0.016, 0.032)); // never negative, or the spring blows up
     last = now;
     let moving = false;
     sheets.forEach(sheet => {
-      const top = Math.floor(sheet.stop.getBoundingClientRect().bottom - bar.offsetHeight);
+      const top = Math.floor(startOf(sheet.section) - scrollY);
       const lift = Math.max(0, Math.min(1, top / (innerHeight - bar.offsetHeight)));
       if (sheet.lift > 0 && lift === 0) sheet.speed -= SWAY; // a push on landing, so it rocks and settles
       sheet.lift = lift;
@@ -133,7 +144,8 @@ function slideSections(bar, sections) {
   addEventListener('scrollend', () => {
     const from = restedAt, here = scrollY, view = innerHeight - bar.offsetHeight;
     restedAt = here;
-    for (const {section} of sheets) {
+    for (const {section, short} of sheets) {
+      if (short) continue;
       const start = Math.ceil(startOf(section)), gap = start - here;
       if (Math.abs(gap) <= 2) return;
       // Down: pull in from a distance, or back if this same scroll ran slightly past the landing.

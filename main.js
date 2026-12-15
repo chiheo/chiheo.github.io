@@ -10,11 +10,9 @@ const meta = p => [p.category,p.status].filter(Boolean).join(' &nbsp; / &nbsp; '
 const header = `<a class="skip" href="#main">Skip to content</a><header id="top">
   <a class="brand" href="${home || '#top'}">
     <svg width="35" height="39" viewBox="0 0 36 40" aria-hidden="true">
-      <g transform="rotate(-9 18 20)" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <rect x="6" y="4" width="26" height="32" rx="3" fill="#f9eda8"/>
-        <path d="M3 11h6m-6 6h6m-6 6h6m-6 6h6m6-14v2m9-2v2m-9 5q5 6 10 0" fill="none"/>
-      </g>
-    </svg>${S.name}</a>
+      <path d="M17 3 22 15 34 19 23 24 19 37 13 25 2 21 12 16Z"
+        fill="#f9eda8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </svg>WEI, YU YI</a>
   <nav aria-label="Main"><a href="${home}#about">About</a><a href="${home}#projects">Projects</a><a href="${home}#timeline">Journey</a><a href="cv.html"${page === 'cv' ? ' aria-current="page"' : ''}>CV</a></nav>
 </header>`;
 const featured = S.projects.filter(p => p.featured);
@@ -72,92 +70,162 @@ function thumbnail(project) {
   const frame = project.storyboard?.find(item => item.image);
   return {cover:frame?.image, alt:frame?.alt};
 }
-const now = new Date();
-const currentMonth = now.getFullYear() * 12 + now.getMonth();
+// Strands that meet at "Me, now". Only experiences that led to one another share a strand. Each entry: label above or below its star, and its height (px) in the wide map.
+const journeyStrands = [
+  {'design-thinking-i':['above',95], 'design-thinking-ii':['above',75], pizzalab:['below',175], 'taichi-volunteer':['above',125]},
+  {woodworking:['above',305], nexus:['above',275], plantpet:['above',286]},
+  {maze:['above',410]},
+  {medieval:['above',474]},
+  {'ai-accessibility':['above',358]}
+];
+function constellation(items) {
+  const first = monthIndex(items[0].startDate);
+  const today = new Date();
+  const present = Math.max(today.getFullYear() * 12 + today.getMonth(), ...items.map(p => monthIndex(p.startDate)));
+  const months = present + 1 - first;
+  const xOf = month => 14 + (month - first) * 796 / months;
+  const row = 78, top = 44, meRow = top + items.length * row, narrowHeight = meRow + row + 44;
+  const me = {x:880, y:215}, north = {x:930, y:66};
+  const lanes = [10, 28, 46, 64, 82];
+
+  const stars = items.map((p,i) => {
+    const lane = Math.max(0, journeyStrands.findIndex(strand => strand[p.slug]));
+    const [side, y] = journeyStrands[lane][p.slug] || ['above', 240];
+    const start = monthIndex(p.startDate);
+    const ongoing = p.endDate === 'Present';
+    const last = ongoing ? present : isMonth(p.endDate || '') ? monthIndex(p.endDate) : start;
+    // A trail shows how long something took; entries with only a start month stay a single star.
+    const trail = ongoing || last > start;
+    const tone = journeyFields.find(field => field.projects.includes(p.slug))?.color || 'yellow';
+    const after = items.findIndex(item => monthIndex(item.startDate) > last);
+    return {p, lane, tone, side, y, start, ongoing, trail, x:xOf(start),
+      // trailMonths (data.js) overrides the length when whole months would overstate it.
+      endX:trail ? xOf(p.trailMonths ? start + p.trailMonths : last + 1) : xOf(start),
+      my:top + i * row, endY:trail ? p.trailMonths ? top + (i + p.trailMonths * .6) * row : (after < 0 || ongoing ? meRow - 34 : top + after * row - 34) : top + i * row};
+  });
+  const strands = journeyStrands.map((_,lane) => ({stars:stars.filter(star => star.lane === lane)}));
+  const trails = wide => stars.filter(star => star.trail).map(star => {
+    const d = wide ? `M${star.x},${star.y}H${star.endX}` : `M${lanes[star.lane]},${star.my}V${star.endY}`;
+    const line = cls => `<path class="${cls} tone-${star.tone}" d="${d}" vector-effect="non-scaling-stroke"/>`;
+    return line('sky-trail') + line('sky-core');
+  }).join('');
+  const links = wide => strands.filter(strand => strand.stars.length).map(strand => {
+    const d = strand.stars.map((star,i) => {
+      const next = strand.stars[i + 1];
+      if (!wide) return `M${lanes[star.lane]},${star.my}${next ? `V${next.my}` : `V${meRow - 34}L46,${meRow}`}`;
+      // Leave from the end of the trail, or branch off midway if the next thing began before this one finished.
+      const from = next ? Math.max(star.x, Math.min(star.endX, next.x - 22)) : star.endX;
+      if (next) return `M${from},${star.y}L${next.x},${next.y}`;
+      // Rows below "Me, now" run level until the present, then turn in together, so no lines cross.
+      return `M${from},${star.y}${star.y > me.y ? `H${xOf(present + 1)}` : ''}L${me.x},${me.y}`;
+    }).join('');
+    return `<path class="sky-link" d="${d}" vector-effect="non-scaling-stroke"/>`;
+  }).join('');
+  const ticks = [first];
+  for (let month = first + 2; month < present; month++) if (month % 3 === 0) ticks.push(month);
+  const tickName = month => new Intl.DateTimeFormat('en-US', {month:'short', timeZone:'UTC'}).format(monthDate(month)) +
+    (month === first || month % 12 === 0 ? ` ${Math.floor(month / 12)}` : '');
+  const dates = ({p, ongoing, trail}) => showDate(p.startDate) + (ongoing ? ' – Present' : trail ? ' – ' + showDate(p.endDate) : '');
+  return `<div class="constellation" style="--narrow-height:${narrowHeight}px">
+    <svg class="constellation-svg wide" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+      ${ticks.map(month => `<path class="sky-grid" d="M${xOf(month)},505V515" vector-effect="non-scaling-stroke"/>`).join('')}
+      <path class="sky-axis" d="M${xOf(first)},510H${xOf(present + 1)}" vector-effect="non-scaling-stroke"/>
+      <g class="sky-draw">${trails(true)}${links(true)}</g>
+      <path class="sky-future" d="M${me.x},${me.y}L${north.x},${north.y}" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <svg class="constellation-svg narrow" viewBox="0 0 100 ${narrowHeight}" aria-hidden="true">
+      <g class="sky-draw">${trails(false)}${links(false)}</g>
+      <path class="sky-future" d="M46,${meRow}V${meRow + row}"/>
+    </svg>
+    <div class="sky-ticks" aria-hidden="true">${ticks.map(month => `<span style="left:${xOf(month)/10}%">${tickName(month)}</span>`).join('')}<span class="tick-now" style="left:${xOf(present + 1)/10}%">Now</span></div>
+    <ol class="constellation-nodes">${stars.map((star,i) => {
+      const {p} = star;
+      const title = p.slug === 'pizzalab' ? 'OpenHCI · Pizzalab' : p.title;
+      const detail = p.summary || p.context;
+      const content = `<span class="node-star" aria-hidden="true"></span><span class="node-label"><b>${title}</b><span>${dates(star)}</span></span>`;
+      return `<li class="node-${star.side} tone-${star.tone}" style="--x:${star.x/10}%;--y:${star.y}px;--mx:${lanes[star.lane]}px;--my:${star.my}px;--at:${((star.start - first) / months).toFixed(3)}">
+        ${p.event ? `<span class="node-target">${content}</span>` : `<a class="node-target" href="${url(p)}"${detail ? ` aria-describedby="journey-note-${i}"` : ''}>${content}</a>`}
+        ${maybe(detail,text=>`<span class="node-note" id="journey-note-${i}">${text}</span>`)}
+      </li>`;
+    }).join('')}</ol>
+    <div class="sky-me" style="--x:${me.x/10}%;--y:${me.y}px;--my:${meRow}px"><i aria-hidden="true"></i><b>Me, now</b><span>Still exploring...</span></div>
+    <div class="sky-north" style="--x:${north.x/10}%;--y:${north.y}px;--my:${meRow + row}px"><i aria-hidden="true"></i><span>North Star</span></div>
+  </div>
+  <ul class="sky-legend" aria-label="Project fields">${journeyFields.filter(field => items.some(p => field.projects.includes(p.slug))).map(field => `<li class="tone-${field.color}"><span aria-hidden="true"></span>${field.label}</li>`).join('')}</ul>
+  <p class="sky-key">Colors show fields. Lines show how one experience led to another.</p>`;
+}
 
 function renderJourney() {
   const entries = [...homeProjects, ...journeyExperiences];
-  const items = entries.filter(p => isMonth(p.startDate) && (!p.endDate || p.endDate === 'Present' || isMonth(p.endDate))).map(p => ({
-    project:p, start:monthIndex(p.startDate), end:p.endDate === 'Present' ? Math.max(currentMonth,monthIndex(p.startDate)) : monthIndex(p.endDate || p.startDate)
-  })).filter(item => item.end >= item.start).sort((a,b) => a.start - b.start || a.end - b.end);
-  const yearOnly = homeProjects.filter(p => /^\d{4}$/.test(p.startDate) || /^\d{4}$/.test(p.endDate))
-    .sort((a,b) => (a.endDate || a.startDate).localeCompare(b.endDate || b.startDate));
-  if (!items.length && !yearOnly.length) return '';
-  const start = items.length ? Math.floor(items[0].start / 3) * 3 : 0;
-  const months = items.length ? Math.ceil((Math.max(...items.map(item => item.end)) + 1 - start) / 3) * 3 : 0;
-  const recentMonths = Math.min(6, Math.floor(months / 6) * 3);
-  const earlierMonths = months - recentMonths;
-  const weightedLength = elapsed => Math.min(elapsed, earlierMonths) * 0.75 +
-    Math.max(0, elapsed - earlierMonths) * 1.25;
-  const percent = month => 100 * weightedLength(month - start) / weightedLength(months);
-  const quarterStarts = Array.from({length:months / 3}, (_, i) => start + i * 3);
-  const guides = quarterStarts.map(month =>
-    `<span class="journey-guide" style="--at:${percent(month)}%"></span>`).join('');
-  const ticks = quarterStarts.map((month,i) => {
-    const year = Math.floor(month / 12);
-    return `<span style="--at:${percent(month)}%"><b>${i === 0 || month % 12 === 0 ? year : ''}</b>Q${Math.floor(month % 12 / 3) + 1}</span>`;
-  });
-  const rows = items.map(({project:p,start:first,end}) => {
-    const ongoing = p.endDate === 'Present';
-    const field = journeyFields.find(field => field.projects.includes(p.slug));
-    const left = percent(first);
-    const right = percent(end + 1);
-    const title = p.slug === 'pizzalab' ? 'OpenHCI · Pizzalab' : p.title;
-    const date = showDate(p.startDate) + (p.endDate && p.startDate !== p.endDate ? ' – ' + showDate(p.endDate) : '');
-    const content = `<span class="journey-brush" aria-hidden="true"></span>
-      <span class="journey-name">${p.event ? '<span class="journey-diamond" aria-hidden="true"></span>' : ''}<b>${title}</b>
-        ${ongoing ? `<small class="journey-progress">${p.status || 'In progress'}</small>` : ''}
-      </span>
-      <span class="journey-date">${date}${p.context ? ' · ' + p.context : ''}</span>`;
-    const project = homeProjects.find(project => project.slug === p.slug);
-    const classes = ['journey-row', p.event && 'journey-event', ongoing && 'journey-ongoing'].filter(Boolean).join(' ');
-    return `<li style="--tone:var(--journey-${field.color});--start:${left}%;--end:${right}%">
-      ${project ? `<a class="${classes}" href="${url(project)}">${content}</a>` : `<div class="${classes}">${content}</div>`}
-    </li>`;
-  });
-  const visibleFields = journeyFields.filter(field => items.some(({project}) => field.projects.includes(project.slug)));
+  const items = entries.filter(p => isMonth(p.startDate)).sort((a,b) =>
+    a.startDate.localeCompare(b.startDate) || (a.endDate || a.startDate).localeCompare(b.endDate || b.startDate));
+  const yearOnly = entries.filter(p => /^\d{4}$/.test(p.startDate));
   return `<section id="timeline" class="home-section" aria-labelledby="timeline-title">
     <h2 id="timeline-title">My Journey</h2>
-    ${items.length ? `<div class="journey-axis" aria-hidden="true"><div>${ticks.join('')}</div></div>
-      <div class="journey-chart"><div class="journey-guides" aria-hidden="true">${guides}</div><ul class="journey-list">${rows.join('')}</ul></div>` : ''}
-    ${yearOnly.length ? `<ul class="journey-year-only">${yearOnly.map(p => `<li>${showDate(p.startDate)}${p.endDate ? ' – ' + showDate(p.endDate) : ''} · <a href="${url(p)}">${p.title}</a></li>`).join('')}</ul>` : ''}
-    ${visibleFields.length ? `<ul class="journey-legend" aria-label="Project fields">${visibleFields.map(field =>
-      `<li><span aria-hidden="true" style="--tone:var(--journey-${field.color})"></span>${field.label}</li>`).join('')}</ul>` : ''}
-    <div class="journey-reflection">
-      <div class="reflection-copy">
-      <h3>How It All Came Together</h3>
-      <p class="reflection-opening">Looking back, I can see how these different experiences <mark>shaped who I am today</mark>.</p>
-      <p>Somewhere along the way, I discovered a softer side of myself as an engineering student. I love figuring out how things work. I also find myself wondering what people notice, how they feel, and which small details stay with them.</p>
-      <p>In design thinking workshops, I practiced listening before jumping to a solution. At OpenHCI, I got to bring those conversations into a VR game I helped build. That back-and-forth between listening and making is what drew me to human-computer interaction.</p>
+    <div class="journey-sky">
+    ${items.length ? constellation(items) : ''}
+    ${yearOnly.length ? `<ul>${yearOnly.map(p => `<li>${p.startDate} · <a href="${url(p)}">${p.title}</a></li>`).join('')}</ul>` : ''}
+    <section class="journey-reflection shaped-me" aria-labelledby="shaped-me-title">
+      <h3 id="shaped-me-title">What Shaped Me</h3>
+      <div class="shaped-notes">
+        <svg class="shaped-orbit" aria-hidden="true" focusable="false">
+          <defs><marker id="shaped-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M2 1.5 8 5 2 8.5" fill="none" stroke="#fffdf3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker></defs>
+          <path class="shaped-orbit-line" marker-end="url(#shaped-arrow)"/>
+          <path class="shaped-orbit-star" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>
+        </svg>
+        <div class="tone-green"><h4>Woodworking</h4><p>I learned to slow down and pay attention to the little things. The two little ears on my stool came from a mistake, and they’re now my favorite detail.</p></div>
+        <div class="tone-yellow"><h4>neXus</h4><p>neXus was my first chance to work closely with industrial design students. I started thinking about the circuit and the shape it had to fit into as part of the same design.</p></div>
+        <div class="tone-pink"><h4>Pizzalab</h4><p>Pizzalab was my first hands-on experience with HCI. Turning exercise data into playful portraits and reviews taught me how much I enjoy figuring out how to build an idea together.</p></div>
       </div>
-      <div class="reflection-stars" aria-hidden="true"><i></i><i></i><i></i></div>
+    </section>
+    ${northStar()}
     </div>
   </section>`;
 }
 
+function northStar() {
+  return `<div id="north-star" class="north-star">
+    <h3>My North Star</h3>
+    <p class="north-intro">A little compass for the way I want to grow.</p>
+    <p class="north-note">I keep creating, chasing, and climbing, one <b>hill</b> after another. Staying <b>chill</b> along the way gives me the courage to face whatever is new.</p>
+    <div class="north-map">
+      <div class="north-center">
+        <button class="north-flip" type="button" aria-label="Flip between 7hill and chill" aria-pressed="false">
+          <span class="north-word" aria-hidden="true"><span class="flip-slot"><span class="flip-turn"><span class="flip-front">7</span><span class="flip-back">c</span></span></span><span>h<span class="north-i">ı<span class="north-shape"></span></span>ll</span></span>
+        </button>
+        <p class="north-shift">A little shift in perspective.</p>
+      </div>
+      <ul class="north-values">
+        <li><span class="north-shape" aria-hidden="true"></span><h4>Explore &amp; Create</h4><p>Enjoy the process of discovering and creating.</p></li>
+        <li><span class="north-shape" aria-hidden="true"></span><h4>Learn Deeply</h4><p>Ask questions and seek a deeper understanding.</p></li>
+        <li><span class="north-shape" aria-hidden="true"></span><h4>Connect Courageously</h4><p>Take the initiative to reach out and learn from others.</p></li>
+      </ul>
+    </div>
+  </div>`;
+}
+
 function renderHome() {
-  const portrait = S.photo || S.portrait;
-  const portraitAlt = S.photo ? S.photoAlt || S.name : S.portraitAlt;
-  return `<section id="about" class="home-about">
+  return `<section id="about" class="home-about home-about-personal" aria-labelledby="about-title">
+    <figure class="home-portrait"><img src="${S.homePortrait}" alt="Yu-Yi Wei holding a coffee cup in front of a painted brick wall" width="1536" height="2048" fetchpriority="high">
+    </figure>
     <div class="home-intro">
-      <h1>Hi, I’m Yu-Yi Wei!</h1>
-      ${maybe(S.headline, text => `<p class="home-headline">${text}</p>`)}
-      <p class="home-school">${S.major} · ${S.school}</p>
-      <p class="home-bio">I’m interested in how people make sense of movement, touch, and feedback. From a VR pizza-throwing game to a mobile plant robot, I’ve been exploring these questions by building interactive prototypes with people from different disciplines.</p>
+      <h1 id="about-title">WEI, YU-YI <span class="name-divider" aria-hidden="true">|</span> <span lang="zh-Hant">魏瑜儀</span></h1>
+      <p class="home-handle">(chiheo)</p>
+      <div class="home-bio-copy">${S.homeAbout.map(paragraph).join('')}</div>
       ${contacts}
     </div>
-    <figure class="home-portrait"><img src="${portrait}" alt="${portraitAlt}" fetchpriority="high">
-      <span class="portrait-star" aria-hidden="true"></span>
-    </figure>
   </section>
   <section id="projects" class="home-section">
-    <h2><span class="offset-title">Projects</span></h2>
+    <h2><span class="offset-title">Selected Projects</span></h2>
     <div class="home-featured">${featuredHome.map((p,i) => projectCard(p, true, i > 0)).join('')}</div>
     ${moreHome.length ? `<h3 class="home-subhead">More projects</h3>
     <div class="home-projects home-more">${moreHome.map(p => projectCard(p, false, true)).join('')}</div>` : ''}
   </section>
   ${renderJourney()}`;
 }
+
 // Homepage: these get large cards; the rest go in the smaller "More projects" grid.
 const featuredSlugs = ['plantpet', 'pizzalab', 'nexus'];
 const featuredHome = homeProjects.filter(p => featuredSlugs.includes(p.slug));
@@ -331,3 +399,155 @@ document.body.innerHTML = header + '<main id="main" tabindex="-1">' +
       ${maybe(S.email, email => `<a href="mailto:${email}">Email ↗</a>`)}
       <a href="${S.github}">GitHub ↗</a><a href="#top">Back to top ↑</a>
     </div></footer>` : `<footer id="contact"><a href="${S.github}">© ${S.name} · GitHub ↗</a><a href="#top">Back to top ↑</a></footer>`);
+
+function setupNorthStar() {
+  const button = document.querySelector('.north-flip');
+  if (!button) return;
+  const center = button.closest('.north-center');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let hovering = false;
+  let pinned = false;
+  let suppressHover = false;
+  let hinting = false;
+  const update = () => {
+    const flipped = pinned || hinting || (hovering && !suppressHover);
+    center.classList.toggle('is-flipped', flipped);
+    button.setAttribute('aria-pressed', String(flipped));
+  };
+  let interval, reset;
+  const stopHint = () => {
+    clearTimeout(reset);
+    hinting = false;
+    update();
+  };
+  if ('IntersectionObserver' in window) {
+    let visible = false;
+    const sync = () => {
+      clearInterval(interval);
+      stopHint();
+      if (!visible || reduced.matches) return;
+      interval = setInterval(() => {
+        if (hovering || pinned || document.hidden || button.matches(':focus-visible')) return;
+        hinting = true;
+        update();
+        reset = setTimeout(stopHint, 2000);
+      }, 10000);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .75;
+      sync();
+    }, {threshold:.75});
+    reduced.addEventListener('change', sync);
+    observer.observe(button);
+  }
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovering = true;
+    stopHint();
+  });
+  button.addEventListener('pointerleave', () => {
+    hovering = false;
+    suppressHover = false;
+    stopHint();
+  });
+  button.addEventListener('click', () => {
+    pinned = !pinned;
+    suppressHover = hovering && !pinned;
+    stopHint();
+  });
+}
+
+function animateConstellation() {
+  const map = document.querySelector('.constellation');
+  if (!map || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  // Draw the strands in time order on every visit; reset once the map is out of view.
+  map.classList.add('will-draw');
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio >= .2) map.classList.add('is-drawn');
+    else if (entry.intersectionRatio < .04) map.classList.remove('is-drawn');
+  }, {threshold:[0,.04,.2]});
+  observer.observe(map);
+}
+
+function drawShapedOrbit() {
+  const notes = document.querySelector('.shaped-notes');
+  if (!notes) return;
+  const line = notes.querySelector('.shaped-orbit-line');
+  const star = notes.querySelector('.shaped-orbit-star');
+  const headings = [...notes.querySelectorAll('h4')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let length = 0, frame = 0, visible = false, started;
+  const draw = () => {
+    const area = notes.getBoundingClientRect();
+    const boxes = headings.map(heading => {
+      const box = heading.getBoundingClientRect();
+      return {left:box.left-area.left, right:box.right-area.left, top:box.top-area.top, bottom:box.bottom-area.top};
+    });
+    const stacked = boxes[0].top !== boxes[1].top;
+    let d = '', end;
+    boxes.forEach(({left:l,right:r,top:t,bottom:b}, index) => {
+      const y = (t+b)/2, x = (l+r)/2;
+      const rx = (r-l)/2 + (stacked ? 12 : 15) + [1,5,0][index];
+      const ry = (b-t)/2 + [6,9,7][index];
+      const rotation = [-7,5,-4][index];
+      const tilt = rotation * Math.PI / 180;
+      const dx = rx * Math.cos(tilt), dy = rx * Math.sin(tilt);
+      const sign = stacked ? 1 : -1;
+      const start = [x+sign*dx,y+sign*dy];
+      if (index === 0) d = `M${start.join(',')}`;
+      else if (stacked) d += ` C4,${end[1]+12} 4,${t-13} ${l-4},${t-13} Q${r+17},${t-16} ${start.join(',')}`;
+      else d += ` C${end[0]+35},${t-14} ${l-21},${t-15} ${start.join(',')}`;
+      const opposite = [x-sign*dx,y-sign*dy];
+      const drift = [[3, 5], [-.5, 1], [4, 3]][index];
+      end = [opposite[0]+drift[0],opposite[1]+drift[1]];
+      const arc = ` A${rx},${ry} ${rotation} 0 1 `;
+      const looseness = index === 1 ? .25 : 1;
+      const looseArc = ` A${rx+3*looseness},${ry+5*looseness} ${rotation+3*looseness} 0 1 `;
+      const overlap = [start[0]-drift[0],start[1]+drift[1]];
+      d += arc + opposite.join(',') + arc + overlap.join(',') + looseArc + end.join(',');
+    });
+    d += stacked ? ` Q4,${end[1]+1} 8,${end[1]+21}` : ` Q${end[0]+21},${end[1]+2} ${end[0]+40},${end[1]-16}`;
+    line.setAttribute('d',d);
+    length = line.getTotalLength();
+  };
+  const tick = time => {
+    started ??= time;
+    const elapsed = (time-started) % 6800;
+    const progress = Math.min(1,elapsed/5200);
+    const distance = length * progress;
+    const point = line.getPointAtLength(distance);
+    line.style.strokeDasharray = `${distance} ${length}`;
+    line.style.markerEnd = progress === 1 ? 'url(#shaped-arrow)' : 'none';
+    star.setAttribute('transform', `translate(${point.x} ${point.y})`);
+    star.style.opacity = progress === 1 ? '0' : '1';
+    frame = requestAnimationFrame(tick);
+  };
+  const sync = () => {
+    cancelAnimationFrame(frame);
+    started = undefined;
+    if (visible && !reduced.matches) frame = requestAnimationFrame(tick);
+    else {
+      line.style.removeProperty('stroke-dasharray');
+      line.style.removeProperty('marker-end');
+      star.style.opacity = '0';
+    }
+  };
+  draw();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }, {threshold:.25}).observe(notes);
+  }
+  reduced.addEventListener('change', sync);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(draw);
+    [notes,...headings].forEach(element => observer.observe(element));
+  }
+}
+
+if (page === 'home') {
+  drawShapedOrbit();
+  setupNorthStar();
+  animateConstellation();
+}
