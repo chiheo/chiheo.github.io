@@ -252,7 +252,11 @@ window.SITE = {
       heroFigure: ["assets/nexus/nexus-hero.webp", "Five cylindrical sensory units on stepped display stands beside the neXus logo", "Product rendering of the five modular sensory units."],
       facts: [
         ["Timeline", "Mar – May 2026"],
-        ["Team", "4 Designers, 2 Engineering Collaborators"],
+        ["Team", [
+          "<b>Industrial Design:</b> Pin-Yi Lin, Yu-Hsuan Chen, Ying-Ju Yu, Ying-Chi Lo",
+          "<b>Engineering:</b> Li-Cheng Tseng, <b>Yu-Yi Wei</b>",
+          "Product renderings and interface design materials are credited to the neXus team."
+        ].join("<br>")],
         ["Tools", "ESP8266, Wi-Fi, Electronic Circuits, Web Development"],
         ["Status", "Completed"]
       ],
@@ -296,12 +300,7 @@ window.SITE = {
         ["Reflection", [
           "This was my first extended collaboration with industrial design students. I was impressed by how thoroughly they developed their concepts and refined even the smallest visual details.",
           "It encouraged me to look beyond whether a circuit worked and consider how engineering decisions could support the overall experience. I enjoyed seeing how different ways of thinking came together in a physical product."
-        ], "assets/nexus/nexus-team.webp", "All six team members in front of the completed neXus exhibition installation", "Our cross-disciplinary team with the completed neXus installation."],
-        ["Team Credits", [
-          "<b>Industrial Design:</b> Pin-Yi Lin, Yu-Hsuan Chen, Ying-Ju Yu, Ying-Chi Lo",
-          "<b>Engineering:</b> Li-Cheng Tseng, <b>Yu-Yi Wei</b>",
-          "Product renderings and interface design materials are credited to the neXus team."
-        ]]
+        ], "assets/nexus/nexus-team.webp", "All six team members in front of the completed neXus exhibition installation", "Our cross-disciplinary team with the completed neXus installation."]
       ]
     },
     {
