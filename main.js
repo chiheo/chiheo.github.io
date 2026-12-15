@@ -64,6 +64,7 @@ const monthDate = index => new Date(Date.UTC(Math.floor(index / 12), index % 12,
 const isMonth = date => /^\d{4}-(0[1-9]|1[0-2])$/.test(date);
 const showDate = date => isMonth(date) ? dateLabel.format(monthDate(monthIndex(date))) : date;
 function thumbnail(project) {
+  if (project.cardCover) return project.cardCover;
   if (project.cover) return project;
   if (project.heroVideo?.poster) return {cover:project.heroVideo.poster, alt:project.heroVideo.alt};
   if (project.heroFigure) {
@@ -107,7 +108,7 @@ function renderJourney() {
     const date = showDate(p.startDate) + (p.endDate && p.startDate !== p.endDate ? ' – ' + showDate(p.endDate) : '');
     const content = `<span class="journey-brush" aria-hidden="true"></span>
       <span class="journey-name">${p.event ? '<span class="journey-diamond" aria-hidden="true"></span>' : ''}<b>${title}</b>
-        ${ongoing ? '<small class="journey-progress">In progress</small>' : ''}
+        ${ongoing ? `<small class="journey-progress">${p.status || 'In progress'}</small>` : ''}
       </span>
       <span class="journey-date">${date}${p.context ? ' · ' + p.context : ''}</span>`;
     const project = homeProjects.find(project => project.slug === p.slug);
@@ -189,6 +190,28 @@ function prose(body) {
       return block.startsWith('> ') ? `<blockquote>${block.slice(2)}</blockquote>` : paragraph(block);
     }
     if (block.figure) return figure(block.figure, block.narrow ? 'study-portrait' : '', {enlarge: block.enlarge});
+    if (block.clip) {
+      const [src, title, caption] = block.clip;
+      return `<figure class="study-clip">${video(src, {title}, 'video')}<figcaption>${caption}</figcaption></figure>`;
+    }
+    if (block.youtubeEmbed) {
+      const [title, id, caption] = block.youtubeEmbed;
+      return `<figure class="pizzalab-demo">
+        ${location.protocol === 'file:' ? '' : `<iframe title="${title}" src="https://www.youtube-nocookie.com/embed/${id}"
+          loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`}
+        <figcaption>${caption}</figcaption>
+        <a href="https://youtu.be/${id}" target="_blank" rel="noopener noreferrer">Watch the demo on YouTube ↗</a>
+      </figure>`;
+    }
+    if (block.poster) {
+      const [cover, alt, caption, pdf] = block.poster;
+      return `<figure class="pizzalab-poster">
+        <a href="${pdf}" target="_blank" rel="noopener noreferrer" aria-label="Open the full project poster PDF">${picture({cover,alt},true)}</a>
+        <figcaption>${caption}</figcaption>
+        <a href="${pdf}" target="_blank" rel="noopener noreferrer">View full poster (PDF)</a>
+      </figure>`;
+    }
     if (block.documentLink) {
       const [label, href] = block.documentLink;
       return `<a class="study-document" href="${href}">${label} ↗</a>`;
@@ -273,13 +296,15 @@ function renderProject() {
     <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
     ${paragraph(p.deck || (p.roleItems ? p.summary : ''))}
+    ${maybe(p.headerLinks?.length, () => `<div class="study-actions">${p.headerLinks.map(([label, href]) =>
+      `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}</div>`)}
     </div>
     ${p.heroVideo?.afterFacts ? '' : heroVideo}
     ${maybe(p.heroFigure, img => `<div class="study-hero">${figure(img, '', {eager: Boolean(p.caseStudyClass)})}</div>`)}
     <div class="spread">${picture(p)}<div>
     ${p.facts?.length ? facts(p.facts) : maybe(p.contribution || p.role, role=>`<h2>My role</h2><p>${role}</p>`)}
     ${!p.heroVideo ? maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`) : ''}
-    ${maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
+    ${p.facts?.some(([label]) => label === 'Recognition') ? '' : maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
     </div></div>
     ${p.heroVideo?.afterFacts ? heroVideo : ''}
     ${maybe(p.roleItems?.length,()=>section('My Role',paragraph(p.roleIntro)+prose([{list:p.roleItems}])))}

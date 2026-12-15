@@ -30,50 +30,64 @@ window.SITE = {
   // references: [[label, url]]. All optional fields can be omitted.
   projects: [
     {
-      featured: true, preview: "",
+      featured: true,
       slug: "pizzalab", title: "Pizzalab", category: "VR game", status: "Completed",
-      projectType: "Workshop · OpenHCI", startDate: "2026-07",
+      projectType: "Workshop · OpenHCI", startDate: "2026-06", endDate: "2026-07",
+      caseStudyClass: "pizzalab-study",
       role: "User research & VR development",
-      // summary: homepage card & CV. tagline: project page only.
       summary: "In this VR game, players throw pizzas to customers, matching each order and judging how far to throw.",
-      tagline: "Turning exercise data into playful, personalized feedback.",
-      cover: "pizza.svg", alt: "Illustration of a slice of pizza flying through the air",
-      tags: ["Virtual Reality", "User Research", "Generative AI"],
-      contribution: "I conducted many of the interviews and helped refine the VR interactions. I also worked on real-time information, the results screen, the photo wall, and API integration for AI feedback and play history.",
-      // facts replace the "My role" block on the project page
-      facts: [
-        ["Role", "User Research & Unity Development"],
-        ["Team", "5 members"],
-        ["Date", "July 2026"],
-        ["Tools", "Unity 6, C#, Meta Quest 3, Gemini, FastAPI"]
-      ],
-      // TODO: add a gameplay clip (throw → dodge → results) once the demo is verified
-      demo: "", question: "", insights: [], figures: [],
-      architecture: "", reflection: "",
-      // Section body: a string or an array of paragraphs; "> " starts a pull quote.
-      // Add [src, alt, caption] after the body once photos are ready.
-      sections: [
-        ["Overview", "You have three minutes to run a pizza counter in VR. Throw each pizza like a frisbee, aim for the right customer, and duck if they throw it back. At the end of your shift, an AI boss reviews your performance."],
-        ["01 / Understanding Users", [
-          "I co-designed our semi-structured interview guide and conducted 13 of our team’s 19 interviews with people aged 20–27. Participants wanted feedback they could easily share with friends, especially something that showed what happened during a workout.",
-          "> How might we turn exercise data into a story people want to share?"
-        ]],
-        ["02 / From Prototype to Experience", "I built a rough Unity prototype to test the core game loop. Customers appeared at different distances and grew impatient as they waited. I also worked on reusable prefabs and refined how players grabbed pizzas and read orders in VR."],
-        ["03 / Beyond the Numbers", [
-          "An accuracy score tells you how often you missed. A photo of a customer covered in sauce tells you where the pizza went.",
-          "I worked on the results screen and photo wall, integrated Gemini to generate the boss’s comments and player portraits, and built a FastAPI service so players could revisit their rounds in an online gallery."
-        ]],
-        ["04 / Outcome & Reflection", "Our team won the Best Demo Award at OpenHCI 2026. What surprised me most on demo day was how much some of the generated characters reminded me of the people I’d just watched play."]
-      ],
+      tagline: "Turning exercise into a playful experience worth remembering.",
+      deck: "Pizzalab is a VR exercise game inspired by frisbee throwing. Players become employees of an alien pizza restaurant, delivering pizzas to customers while dodging angry customers' returning throws. Through physical movement, playful challenges, and personalized feedback, we explored how exercise could become an enjoyable experience rather than simply a measure of performance.",
+      cardCover: {cover: "pizza.svg", alt: "Illustration of a slice of pizza flying through the air"},
       award: "Best Demo Award · OpenHCI 2026",
-      // Shown once, at the end of the project page
-      references: [
-        ["Demo video", "https://www.youtube.com/watch?v=xnFiFFxm-k8"],
-        ["GitHub", "https://github.com/KendellHsu/Pizzala"],
-        ["Player gallery", "https://hsupingjhao.info/projects/pizzalab/gallery/"],
-        ["Poster (PDF)", "https://hsupingjhao.info/assets/pdf/Pizzalab_poster.pdf"]
+      facts: [
+        ["Timeline", "June – July 2026"], ["Context", "OpenHCI ’26"], ["Status", "Completed"],
+        ["Recognition", "Best Demo Award"], ["Tools", "Unity, C#, Google APIs"],
+        ["Focus", "HCI, VR, Embodied Interaction, Personalized Feedback"],
+        ["Team", "Ping-Jhao Hsu, <b>Yu-Yi Wei</b>, Yen-Ning Huang, Yen-Chia Feng, Hsuan Ou Yang"],
+        ["GitHub", '<a href="https://github.com/KendellHsu/Pizzala">GitHub ↗</a>']
       ],
-      links: []
+      sections: [
+        ["Demo", [{youtubeEmbed: ["Pizzalab demo", "xnFiFFxm-k8", "A demonstration of Pizzalab's gameplay and interactive experience."]}]],
+        ["My Role", [{list: [
+          "Conducted approximately half of the team's 19 semi-structured interviews and participated in literature review and research synthesis.",
+          "Developed an early Unity prototype with keyboard and mouse controls to explore gameplay mechanics.",
+          "Implemented gameplay features and reusable prefabs in Unity.",
+          "Developed parts of the post-game feedback interface and integrated Google APIs for personalized visual and textual feedback.",
+          "Worked primarily on backend integration for the companion website, with additional contributions to its frontend."
+        ]}]],
+        ["Making Exercise Easier to Start", [
+          "Through a literature review and 19 semi-structured interviews, we explored people's exercise habits, motivations, and barriers to participation. We found that wanting to exercise does not necessarily make it easy to start. Limited time, a lack of companionship, and concerns about one's abilities could discourage participation.",
+          "These insights inspired Pizzalab. Rather than emphasizing athletic performance, we wanted to make movement itself enjoyable and explore ways to lower the barrier to getting started.",
+          {figure: ["assets/pizzalab/Pizzalab_processphoto.webp", "Pizzalab teammates working together during the workshop", "Collaborating on research and design during the OpenHCI workshop."]}
+        ]],
+        ["Designing the Interaction", [
+          "Players throw pizzas to match customers' orders within a limited time. Incorrect or late deliveries can result in pizzas being thrown back, encouraging players to dodge or duck. Colorful sauce splatters turn mistakes into playful moments.",
+          "The team drew on published research and iterative testing to refine the throwing interaction. Physical activity becomes part of the game rather than a separate exercise task."
+        ]],
+        ["From Performance to Experience", [
+          "During our internal playtesting, we noticed how easily we skipped past conventional statistics without remembering much about them. Instead of emphasizing scores alone, we explored ways to preserve small moments throughout the game through gameplay snapshots, personalized portraits, and humorous AI-generated reviews.",
+          "The portraits follow the game's clay-style aesthetic, allowing players to see themselves as characters within the game world. A companion website extends the experience beyond VR, preserving each player's moments as a personal digital souvenir.",
+          "<b>We wanted players to leave with a story, rather than just a score.</b>",
+          {group: "pizzalab-feedback", blocks: [
+            {figure: ["assets/pizzalab/Pizzalab_personal_portrait.png", "Yu-Yi’s clay-style character portrait with a personalized title and hashtags", "My personalized clay-style portrait, with a playful title and hashtags generated from the game experience."], enlarge: true},
+            {figure: ["assets/pizzalab/Pizzalab_personal_scene.png", "A captured scene from inside the Pizzalab restaurant", "A snapshot of the restaurant, preserving the traces of my chaotic shift."], enlarge: true}
+          ]},
+          {figure: ["assets/pizzalab/Pizzalab_personal_bossnote.png", "Personalized written feedback from the in-game boss", "A humorous AI-generated review of my gameplay performance."], enlarge: true}
+        ]],
+        ["Final Outcome", [
+          "Pizzalab was demonstrated at OpenHCI '26 and received the Best Demo Award. One memorable moment was seeing a generated clay-style portrait that closely resembled a judge who had tried the game. It was fun to see the virtual experience become something recognizable that players could keep.",
+          {figure: ["assets/pizzalab/Pizzalab_BestDemo.webp", "Pizzalab team receiving the Best Demo Award", "Our team receiving the Best Demo Award at OpenHCI '26."]},
+          {heading: "Project Poster", blocks: [
+            {poster: ["assets/pizzalab/Pizzalab_poster_preview.webp", "Pizzalab project poster showing the research motivation, gameplay flow, and interaction design", "Our final project poster, presenting the research motivation, gameplay flow, and interaction design highlights.", "assets/pizzalab/Pizzalab_poster.pdf"]},
+            "Team photos and poster courtesy of the Pizzalab team / OpenHCI ’26."
+          ]}
+        ]],
+        ["Reflection", [
+          "My previous experience with design thinking had led me to start by identifying problems and developing solutions. Through OpenHCI, I began to appreciate another side of HCI: exploring how familiar activities might be experienced differently. A working product can also be a way to explore these possibilities.",
+          "This was my first experience of bringing user research, interaction design, and technical implementation together into a complete interactive experience. Working alongside teammates with different expertise showed me how much we could create through collaboration."
+        ]]
+      ]
     },
     {
       featured: true, preview: "", cover: "", alt: "",
@@ -258,39 +272,69 @@ window.SITE = {
     },
     {
       featured: true, preview: "", cover: "", alt: "",
-      slug: "ai-accessibility", title: "LifeTwin",
-      projectType: "Competition", startDate: "2026-11", endDate: "Present", sideProject: true,
-      role: "Geometry and path planning, backend development, and UI contributions",
-      summary: "LifeTwin simulates daily routes through a home. I worked on the geometry engine that finds tight passages and checks whether rearranging furniture improves clearance.",
-      tagline: "A home-care planning tool for exploring how daily routines fit a living space.",
-      facts: [
-        ["Competition", "2026 National AI Project Creativity Competition"],
-        ["School", "National Cheng Kung University"],
-        ["My role", "Geometry and path planning, backend development, and UI contributions"]
+      slug: "ai-accessibility", title: "LifeTwin", status: "In Development",
+      projectType: "Interdisciplinary Engineering & Interaction Design", startDate: "2026-11", endDate: "Present",
+      caseStudyClass: "lifetwin-study",
+      role: "Project Manager & Geometry Engine Developer",
+      summary: "LifeTwin is an interactive web-based system that explores home accessibility through personalized simulations of everyday life.",
+      tagline: "Exploring Everyday Accessibility Through Digital Twins",
+      heroFigure: ["assets/lifetwin/3D_view.png", "LifeTwin interface showing a furnished home in an interactive 3D view", "An interactive 3D representation of the home environment."],
+      headerLinks: [
+        ["Live Demo", "https://accessible-home.onrender.com/"],
+        ["Watch Demo", "https://www.youtube.com/watch?v=YnkGCmpH70o"]
       ],
-      links: [["Watch the project demo", "https://www.youtube.com/watch?v=YnkGCmpH70o"]],
-      storyboard: [
-        {
-          image: "assets/lifetwin/before.png",
-          alt: "Original floor plan with a red route and a passage marked 72 cm where 75 cm is needed",
-          caption: "Before · The original layout has a 72 cm bottleneck where the route needs 75 cm."
-        },
-        {
-          image: "assets/lifetwin/after.png",
-          alt: "Revised floor plan with a blue arrow showing the furniture moved along the kitchen wall",
-          caption: "After · The AI-proposed layout moves the furniture along the kitchen wall."
-        }
+      facts: [
+        ["Duration", "Nov 2026 – Present"], ["Status", "In Development"],
+        ["My Role", "Project Manager & Geometry Engine Developer"],
+        ["Team", "<b>Yu-Yi Wei</b>, Guang-Chen Tai, Yun-Jung Chang"],
+        ["Focus", "Human-Centered AI · Accessibility · Interactive Simulation"],
+        ["Technologies (team)", "Python, FastAPI, React, TypeScript, Three.js, OpenCV, Shapely, Gemini API"]
       ],
       sections: [
-        ["A familiar route with a different mobility aid", "Could someone still get from the bedroom to the bathroom at night if they started using a walker? LifeTwin lets families and care managers explore that question on a floor plan. They can map out a daily routine and compare the space available for someone using a cane, a walker, or a wheelchair."],
-        ["Finding the tightest point", [
-          "I worked on the geometry engine behind these simulations. For each destination, it looks for the route with the widest clearance at its narrowest point. A short route past a sofa can have a tight squeeze, while a longer route around it can leave more room. The tool marks the bottleneck on the plan and reports its width.",
-          "I contributed to the Python backend and parts of the web interface. The geometry calculations use Shapely and NumPy, and the interface lets users inspect the route in the context of their own layout."
+        ["Overview", [
+          "LifeTwin is an interactive web-based system that explores home accessibility through personalized simulations of everyday life.",
+          "By combining floor plans, individual mobility needs, and daily routines, the system allows families to visualize potential accessibility challenges under different mobility conditions. Generative AI proposes possible home adjustments, while geometric algorithms evaluate their spatial feasibility.",
+          "Rather than replacing professional assessments, LifeTwin aims to support early exploration, planning, and conversations about accessible living."
         ]],
-        ["Checking a proposed change", "Gemini proposes edits to specific pieces of furniture, such as rotating a table or moving a chair. The system applies each edit to the digital floor plan and runs the geometry checks again. If a proposal fails, the system returns the reason so Gemini can revise it. Families can compare the original and proposed layouts before moving anything at home."],
-        ["Prototype evaluation", [
-          "In our team’s tests, passage-width estimates had a mean error of 0.08 cm, and analysis took an average of 0.58 seconds per case.",
-          "Users calibrate the floor plan scale against actual measurements."
+        ["My Contribution", [{list: [
+          "<b>Project Management:</b> Served as the project manager, leading initial project planning, task allocation, and development coordination.",
+          "<b>System Planning:</b> Established shared technical specifications and development documentation with AI assistance to support parallel development and iterative integration.",
+          "<b>Geometric Analysis & Pathfinding:</b> Implemented core algorithms, including spatial rasterization, clearance analysis, A* search, and widest-path computation.",
+          "<b>Geometric Validation:</b> Developed methods for validating furniture adjustments, detecting collisions, and evaluating wheelchair turning space.",
+          "<b>Ongoing Exploration:</b> Investigating smartphone-based 3D reconstruction to capture real-world indoor environments."
+        ]}]],
+        ["From Space to Everyday Life", [
+          "<em>What if we could simulate everyday life, rather than simply measure a space?</em>",
+          "LifeTwin began as a floor-plan-based accessibility checker. We explored existing approaches to home assessment, spatial visualization, and AI-generated layouts, including Housing Enabler, BIM-based checking, IKEA Kreativ, and LayoutGPT.",
+          "As the project evolved, we became interested in going beyond measurements. We introduced customizable 3D characters, different mobility conditions, and daily routines, turning the floor plan into a more interactive representation of everyday life.",
+          {clip: ["assets/lifetwin/character_customize.mp4", "Resident customization", "Customizing a resident's physical characteristics and mobility needs."]},
+          "Families can explore how activities such as getting out of bed, preparing meals, or visiting the bathroom might be affected by changes in mobility, including the use of a cane, walker, or wheelchair.",
+          {clip: ["assets/lifetwin/daily_simulation.mp4", "Daily simulation", "Simulating everyday activities within a personalized home environment."]}
+        ]],
+        ["Behind the Simulation", [
+          {heading: "Finding the Widest Path", blocks: [
+            "The shortest route is not necessarily the most accessible one. I implemented a geometric analysis engine that evaluates available clearance and searches for routes that maximize the minimum passage width along the way. It also identifies bottlenecks to help users understand where movement may be restricted.",
+            "The engine uses spatial rasterization, distance transforms, A* search, and widest-path computation to evaluate navigation under different clearance requirements.",
+            {figure: ["assets/lifetwin/2D_photo.png", "Two-dimensional floor plan showing annotated navigation paths and accessibility constraints", "Visualizing accessibility constraints and navigation paths on a floor plan."], enlarge: true}
+          ]},
+          {heading: "AI Suggestions, Geometric Validation", blocks: [
+            "Our system combines generative AI with geometric validation. AI proposes furniture adjustments, while the geometric engine checks for collisions, blocked doorways, and changes in accessibility. Proposed layouts can then be evaluated again before being presented to users.",
+            "This approach separates the generation of suggestions from the spatial checks needed to assess their feasibility. The geometric model is a simplified representation of mobility and does not capture every aspect of real-world movement or safety.",
+            {group: "lifetwin-comparison", blocks: [
+              {heading: "Before", blocks: [{figure: ["assets/lifetwin/before_move.png", "Accessibility analysis displayed on the original furniture layout", "Accessibility analysis before furniture adjustments."], enlarge: true}]},
+              {heading: "After", blocks: [{figure: ["assets/lifetwin/after_move.png", "Accessibility analysis displayed on the adjusted furniture layout", "Re-evaluating accessibility after furniture adjustments."], enlarge: true}]}
+            ]}
+          ]}
+        ]],
+        ["Ongoing Exploration", [{heading: "From Real Spaces to Digital Environments", blocks: [
+          "One of the remaining challenges in LifeTwin is the effort required to create an accurate floor plan.",
+          "Our team is currently exploring a workflow that reconstructs real-world indoor environments in 3D and converts them into usable floor plans. My current focus is investigating how smartphones can be used to capture indoor spaces for 3D reconstruction.",
+          "We hope to make the transition from physical spaces to interactive digital environments more accessible, without relying entirely on manual measurements and drawing."
+        ]}]],
+        ["Reflection", [
+          "Working on Pizzalab gave me a better understanding of how collaborative development works. In LifeTwin, I was able to apply that experience by breaking down a complex system into smaller tasks and organizing a workflow that supported continuous iteration.",
+          "I also enjoyed how the project evolved through open-ended exploration. What started as a geometric accessibility checker gradually became an interactive representation of everyday life. One of my favorite parts was simply watching the little 3D characters move through the home.",
+          "As we continue developing LifeTwin, I am curious about how we can better connect real-world spaces with interactive digital environments."
         ]]
       ]
     },
