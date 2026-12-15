@@ -5,6 +5,8 @@ window.SITE = {
   github: "https://github.com/chiheo",
   school: "National Cheng Kung University",
   major: "Engineering Science",
+  // One-line positioning statement under the homepage greeting
+  headline: "Exploring HCI and robotics through prototypes that move, sense, and respond.",
   intro: [
     "I love turning ideas into things people can touch, play with, and experience.",
     "My interests lie in human–computer interaction, robotics, and physical computing."
@@ -119,36 +121,78 @@ window.SITE = {
       ]
     },
     {
-      slug: "maze", title: "ML-Agents Maze", category: "Reinforcement learning", status: "Completed",
-      projectType: "Research project", startDate: "2025-09", endDate: "2026-09",
+      slug: "maze", title: "ML-Agents Maze", category: "Reinforcement learning", status: "Core Study Completed",
+      projectType: "Self-initiated Research Project", startDate: "2026-01", endDate: "2026-09",
+      caseStudyClass: "maze-study",
       summary: "How much of a maze does an agent need to see? We compared six ways of sensing the same environment and tested the trained agents on 200 unseen mazes.",
-      tagline: "How does an agent’s view of a maze shape the route it learns?",
-      tags: ["Unity ML-Agents", "Reinforcement Learning", "Navigation"],
-      storyboard: [
-        { image: "assets/maze/fig1a_maze_overview.png", alt: "View of the maze in Unity" },
-        { image: "assets/maze/fig1b_camera_view.png", alt: "Grayscale top-down view of a maze from the agent’s camera" }
+      tagline: "Exploring Perception and Learning in Autonomous Navigation",
+      facts: [
+        ["Duration", "Jan – Sep 2026"],
+        ["Type", "Self-initiated Research Project"],
+        ["Team Members", "Guang-Chen Tai, <b>Yu-Yi Wei</b>, Yi-Wen Hu"],
+        ["Faculty Advisor", "Shih-Yeh Chen"],
+        ["Tools", "Unity, ML-Agents, C#, Python"],
+        ["Status", "Core Study Completed"]
       ],
-      storyboardCaption: "The maze in Unity and the top-down image available to the camera agent.",
+      heroVideo: {
+        src: "assets/maze/mazevideo.mp4",
+        poster: "assets/maze/mazevideo-poster.webp",
+        alt: "An overhead view of a Unity maze with the agent and a green goal",
+        caption: "An agent navigating a procedurally generated maze in Unity.",
+        width: 638, height: 632, autoplayLoop: true, afterFacts: true
+      },
       sections: [
-        ["Overview", "A maze looks different to an agent that sees a grayscale image and one that senses walls along a handful of rays. Our team compared six ways of representing the same environment. We wanted to know which agents learned reliably, how often they found the goal in a new maze, and how directly they got there."],
-        ["The experiment", [
-          "We extended an earlier study of vector and raycast sensors with a grid, a top-down camera, and two hybrid inputs. The hybrids combined rays with either the agent’s position or the direction of the goal.",
-          "We trained each configuration with the same PPO settings, with and without a curriculum of progressively larger mazes. Across 40 training runs per condition, the curriculum reduced variation in final reward for all six configurations."
+        ["Overview", [
+          "ML-Agents Maze is a self-initiated research project exploring how different sensory inputs and training strategies influence an agent's ability to navigate unfamiliar environments.",
+          "Interested in combining machine learning with games and simulations, we started by reproducing and extending an existing maze navigation study. We built a Unity-based experimental environment to compare sensor configurations, investigate curriculum learning, and evaluate navigation performance on unseen mazes.",
+          "> How does what an agent perceives affect how it learns and navigates?"
         ]],
-        ["Reaching the goal and finding a short route", [
-          "We selected one model per condition and tested all 12 on the same 200 unseen mazes. The camera models illustrate why we tracked two outcomes.",
-          {
-            columns: ["Camera model", "Mazes solved", "Path efficiency on solved mazes"],
-            rows: [
-              ["Trained without curriculum", "81 / 200 (40.5%)", "0.362"],
-              ["Trained with curriculum", "119 / 200 (59.5%)", "0.292"]
-            ]
-          },
-          "The curriculum-trained camera model finished 38 more mazes. Its successful routes were less direct on average. Path efficiency compares the shortest possible route with the route the agent took. A value of 1 indicates a shortest path."
+        ["My Contribution", [
+          "Working collaboratively in a three-member team, I contributed to both the technical implementation and the research process.",
+          {list: ["Literature review and experimental design", "Maze environment adaptation and sensor implementation", "Training configuration and batch training automation", "Experimental data analysis and visualization", "Research report writing and documentation"]}
         ]],
-        ["What we would test next", "Each result above comes from one selected model. Evaluating several models per condition would show how consistently that trade-off appears across training runs."]
-      ],
-      references: [["Project repository", "https://github.com/Unity-ML-Agent-project/Unity-maze-explorer-ML-Agent"]]
+        ["Experimental Design", [
+          "We compared six observation configurations: Vector, Raycast, Grid, Camera, and two hybrid sensors combining raycasts with position or goal-direction information. Each configuration was trained with and without curriculum learning, using 40 independent runs per condition. Curriculum learning gradually increased maze difficulty by changing its size.",
+          "We also investigated sensitivity to random seeds and evaluated twelve selected models on the same 200 unseen mazes using success rate, path efficiency, and success weighted by path length (SPL).",
+          {heading: "Experiment at a Glance", blocks: [
+            {metrics: [["6", "Sensor Configurations"], ["480", "Training Runs"], ["200", "Unseen Mazes"]]},
+            "The 480 runs refer to the main comparison, excluding the additional shared-seed experiment."
+          ]},
+          {group: "maze-views", blocks: [
+            {figure: ["assets/maze/fig1a_maze_overview.png", "Unity maze with the start at bottom left and goal at top right", "The maze environment, with the agent starting at the bottom-left and the goal at the top-right."], enlarge: true},
+            {figure: ["assets/maze/fig1b_camera_view.png", "Grayscale top-down observations from the camera sensor", "Top-down visual observation provided to the Camera agent."], enlarge: true}
+          ]},
+          {figure: ["assets/maze/fig2_parallel_environments.png", "Multiple Unity maze environments arranged in parallel", "Parallel maze environments used for training."], enlarge: true}
+        ]],
+        ["Key Findings", [
+          {heading: "More Information Does Not Always Mean Better Learning", blocks: [
+            "The hybrid sensors did not outperform the other configurations as we had expected. However, their shorter raycasts and the fixed goal position limit what we can conclude about the effect of additional information alone."
+          ]},
+          {heading: "Learning Stability Matters", blocks: [
+            "Curriculum learning reduced variation in final rewards across all six configurations. The number of runs ending with near-zero reward dropped from 54 out of 240 to just 3 out of 240.",
+            {figure: ["assets/maze/fig4_final_reward.png", "Final reward comparison for the six sensor configurations, with and without curriculum learning", "Final rewards across independent training runs, comparing training with and without curriculum learning."], enlarge: true}
+          ]},
+          {heading: "Success Is Only Part of the Story", blocks: [
+            "Curriculum learning improved navigation success for five of the six selected sensor models, but path efficiency declined for those five configurations. The best evaluated model reached a success rate of 59.5%, highlighting the remaining challenge of generalization. Only one selected model per condition was evaluated, so these results should not be interpreted as averages across all training runs.",
+            {figure: ["assets/maze/fig5_tradeoff.png", "Scatter plot of success rate against path efficiency, labelled by sensor and curriculum condition", "Success rate versus path efficiency for twelve selected models evaluated on the same 200 unseen mazes."], enlarge: true}
+          ]}
+        ]],
+        ["Beyond Basic Navigation", [
+          "Beyond the main sensor comparison study, we explored how reinforcement learning could be applied to more complex, game-like environments.",
+          {heading: "Key & Door Maze", blocks: ["We introduced a sequential task in which the agent needed to collect a key before unlocking a door and reaching the goal. This required redesigning the reward structure to accommodate multiple objectives."]},
+          {heading: "Dynamic Pursuit Maze", blocks: ["We introduced a moving pursuer into the maze and experimented with two approaches: a rule-based pursuer and a previously trained agent."]},
+          "These extensions were exploratory prototypes. Their implementation records and demonstration materials are currently being reorganized."
+        ]],
+        ["Reflection", [
+          "This was my first experience going through a research process, from finding a research topic and reviewing existing literature to designing experiments, analyzing results, and documenting our findings.",
+          "One of the most time-consuming challenges was adapting the maze generation system across different maze sizes. Small changes could affect other components, such as goal placement, and often required extensive debugging.",
+          "Through this project, I learned that research involves more than implementing an algorithm. It also requires asking meaningful questions, building reliable experimental environments, and carefully interpreting results."
+        ]],
+        ["Research Report", [
+          "Full methodology, experimental results, and discussion.",
+          {documentLink: ["View Research Report (PDF)", "assets/maze/report_preview.pdf"]}
+        ]]
+      ]
     },
     {
       featured: true, preview: "", cover: "", alt: "",
@@ -261,12 +305,61 @@ window.SITE = {
       summary: "Our entrepreneurship course project explores low-pressure ways to stay in touch with friends through digital postcards and emoji."
     },
     {
-      slug: "medieval", title: "Medieval", category: "Game development", status: "Playable prototype",
+      slug: "medieval", title: "Medievil", category: "Game development", status: "Completed Prototype",
       projectType: "Coursework · Game Development", startDate: "2026-08", sideProject: true,
-      role: "Animal behavior, NPC interactions & HUD",
+      caseStudyClass: "medievil-study",
       summary: "A team-built 2D survival game with a day–night cycle, hunger, monsters and pets.",
-      tags: ["Python", "Pygame"],
-      links: [["My GitHub commits", "https://github.com/MiohitoKiri5474/PyGame-Medieval/commits?author=chiheo"]]
+      tagline: "A medieval survival game built in two weeks.",
+      heroVideo: {
+        src: "assets/medievil/gameplay.mp4",
+        poster: "assets/medievil/gameplay-poster.webp",
+        alt: "Gameplay frame from Medievil",
+        caption: "A glimpse into the world of Medievil."
+      },
+      tags: ["Python", "Pygame", "Game Development", "Rapid Prototyping"],
+      facts: [
+        ["Date", "August 2026"],
+        ["Duration", "2 weeks"],
+        ["Team", "<b>Yu-Yi Wei</b> · Kuan-Chi Lin · Yu-Hsiu Tai"],
+        ["Status", "Completed Prototype"],
+        ["Repository", '<a href="https://github.com/MiohitoKiri5474/PyGame-Medieval">GitHub ↗</a>']
+      ],
+      sections: [
+        ["Overview", [
+          "Medievil is a 2D medieval survival game developed by a team of three during an intensive two-week summer course, <em>Python Programming for Interactive Game Design</em>, at National Cheng Kung University.",
+          "We wanted to create an engaging gameplay loop through resource management, survival challenges, and character interactions, encouraging players to keep progressing through the game."
+        ]],
+        ["Core Gameplay", [
+          {heading: "Gather & Build", group: "medievil-gameplay", blocks: [
+            "During the day, players assign tasks such as chopping wood, mining, gathering food, and construction. Characters finish their current tasks before picking up new ones, allowing players to continuously assign work and accumulate resources.",
+            {figure: ["assets/medievil/daytime-tasks.png", "Daytime gameplay and task interface", "Assign tasks and gather resources during the day."], enlarge: true}
+          ]},
+          {heading: "Survive the Night", group: "medievil-gameplay", blocks: [
+            "At night, the focus shifts from resource management to survival. Players face enemies and gain opportunities to upgrade after the nighttime battles, preparing for the next cycle.",
+            {figure: ["assets/medievil/nighttime-survival.png", "Nighttime gameplay and survival interface", "Nighttime introduces enemies and survival challenges."], enlarge: true}
+          ]},
+          {heading: "Animal Companions", group: "medievil-gameplay medievil-animals", blocks: [
+            "Players can tame animals, keep them in enclosures, or have them follow the characters who tamed them. These interactions add variety to the survival experience.",
+            {figure: ["assets/medievil/animal-companions.png", "Animals and characters in the game world", "Tamed animals can follow characters or stay in enclosures."], enlarge: true}
+          ]}
+        ]],
+        ["My Contribution", [{list: [
+          "<b>Gameplay Programming:</b> Implemented gameplay features in Python and Pygame, including the enemy spawning system.",
+          "<b>Gameplay Balancing:</b> Adjusted parameters such as nighttime enemy spawn timing to refine difficulty and pacing.",
+          "<b>UI Design:</b> Worked on interface layouts and the organization of gameplay information.",
+          "<b>Asset Organization:</b> Organized game assets for integration into the project.",
+          "<b>Collaborative Development:</b> Used GitHub extensively to coordinate development within a three-person team."
+        ]}]],
+        ["From Prototype to Pitch", "At the end of the two-week course, we pitched our game and presented a live demo to an audience that included game industry professionals. We also showcased our playable prototype to attendees afterward."],
+        ["Reflection", [
+          "As my first Pygame project, Medievil challenged me to learn a new framework while developing a playable game within two weeks. Building on the GitHub collaboration experience I gained from Pizzalab, I became more comfortable with version control in a fast-paced team environment.",
+          "I also learned to look beyond whether a feature worked: when enemies appear can influence the rhythm of a game, and the way information is arranged on screen can affect how easily players understand what is happening."
+        ]],
+        ["Future Exploration", [{heading: "What if every playthrough felt a little different?", group: "medievil-future", blocks: [
+          "I would like to explore unexpected events and animal companions with distinct personalities, creating more varied interactions between players and the game world. LLM-powered dialogue is one possible direction for future development.",
+          "I am curious about what makes players want to return to a familiar world and discover something new."
+        ]}]]
+      ]
     },
     {
       slug: "woodworking", title: "Woodworking", status: "Completed",

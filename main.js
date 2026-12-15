@@ -16,7 +16,7 @@ const header = `<a class="skip" href="#main">Skip to content</a><header id="top"
       </g>
     </svg>${S.name}</a>
   <nav>${page === 'home'
-    ? '<a href="#about">About</a><a href="#timeline">Journey</a><a href="#projects">Projects</a><a href="cv.html">CV</a>'
+    ? '<a href="#about">About</a><a href="#projects">Projects</a><a href="#timeline">Journey</a><a href="cv.html">CV</a>'
     : `<a href="${home}#projects">Work</a><a href="${home}#about">About</a><a href="${S.github}">GitHub ↗</a>`}</nav>
 </header>`;
 const featured = S.projects.filter(p => p.featured);
@@ -37,8 +37,11 @@ const profile = `<section id="about">
   ${contacts}
 </section>`;
 
-function video(src,p,label) {
+function video(src,p,label,media = {}) {
+  const auto = media.autoplayLoop && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   return `<video controls playsinline preload="metadata" aria-label="${p.title} ${label}"
+    ${media.width && media.height ? `width="${media.width}" height="${media.height}"` : ''}
+    ${media.autoplayLoop ? 'muted' : ''} ${auto ? 'autoplay loop' : ''}
     ${maybe(p.cover,cover=>`poster="${cover}"`)} src="${src}"></video>`;
 }
 const projectOrder = ['plantpet', 'pizzalab', 'nexus', 'maze', 'ai-accessibility', 'medieval', 'woodworking'];
@@ -62,6 +65,7 @@ const isMonth = date => /^\d{4}-(0[1-9]|1[0-2])$/.test(date);
 const showDate = date => isMonth(date) ? dateLabel.format(monthDate(monthIndex(date))) : date;
 function thumbnail(project) {
   if (project.cover) return project;
+  if (project.heroVideo?.poster) return {cover:project.heroVideo.poster, alt:project.heroVideo.alt};
   if (project.heroFigure) {
     const [cover, alt] = project.heroFigure;
     return {cover, alt};
@@ -138,6 +142,7 @@ function renderHome() {
   return `<section id="about" class="home-about">
     <div class="home-intro">
       <h1>Hi, I’m Yu-Yi Wei!</h1>
+      ${maybe(S.headline, text => `<p class="home-headline">${text}</p>`)}
       <p class="home-school">${S.major} · ${S.school}</p>
       <p class="home-bio">I’m interested in how people make sense of movement, touch, and feedback. From a VR pizza-throwing game to a mobile plant robot, I’ve been exploring these questions by building interactive prototypes with people from different disciplines.</p>
       ${contacts}
@@ -146,23 +151,34 @@ function renderHome() {
       <span class="portrait-star" aria-hidden="true"></span>
     </figure>
   </section>
-  ${renderJourney()}
   <section id="projects" class="home-section">
     <h2><span class="offset-title">Projects</span></h2>
-    <div class="home-projects">${homeProjects.map(p => {
-      const media = thumbnail(p);
-      return `<a class="home-project" href="${url(p)}">
-        ${media.cover ? picture(media,true) : ''}
-        <div class="home-project-copy">
-          <small>${[p.projectType, p.status].filter(Boolean).join(' · ')}</small>
-          <h3>${p.title} <span aria-hidden="true">↗</span></h3>
-          ${maybe(p.summary,s=>`<p>${s}</p>`)}
-          ${maybe(p.role,r=>`<b>${r}</b>`)}
-          ${maybe(p.award,a=>`<mark>${a}</mark>`)}
-        </div>
-      </a>`;
-    }).join('')}</div>
-  </section>`;
+    <div class="home-featured">${featuredHome.map((p,i) => projectCard(p, true, i > 0)).join('')}</div>
+    ${moreHome.length ? `<h3 class="home-subhead">More projects</h3>
+    <div class="home-projects home-more">${moreHome.map(p => projectCard(p, false, true)).join('')}</div>` : ''}
+  </section>
+  ${renderJourney()}`;
+}
+// Homepage: these get large cards; the rest go in the smaller "More projects" grid.
+const featuredSlugs = ['plantpet', 'pizzalab', 'nexus'];
+const featuredHome = homeProjects.filter(p => featuredSlugs.includes(p.slug));
+const moreHome = homeProjects.filter(p => !featuredSlugs.includes(p.slug));
+function projectCard(p, large, lazy) {
+  const media = thumbnail(p);
+  const tone = journeyFields.find(field => field.projects.includes(p.slug))?.color || 'yellow';
+  // Projects without an image get a tinted panel with the site's star motif, so the grid stays even.
+  const visual = media.cover ? picture(media, lazy) :
+    `<div class="home-project-placeholder" style="--tone:var(--journey-${tone})" aria-hidden="true"><span></span></div>`;
+  return `<a class="home-project${large ? ' is-featured' : ''}" href="${url(p)}">
+    ${visual}
+    <div class="home-project-copy">
+      <small>${[p.projectType, p.status].filter(Boolean).join(' · ')}</small>
+      <h3>${p.title} <span aria-hidden="true">↗</span></h3>
+      ${maybe(p.summary,s=>`<p>${s}</p>`)}
+      ${maybe(p.role,r=>`<b>${r}</b>`)}
+      ${maybe(p.award,a=>`<mark>${a}</mark>`)}
+    </div>
+  </a>`;
 }
 const section = (title,body) => body ? `<section><h2>${title === 'Overview' ? '<span class="offset-title">Project Overview</span>' : title}</h2><div>${body}</div></section>` : '';
 const paragraph = text => maybe(text,t=>`<p>${t}</p>`);
@@ -173,6 +189,12 @@ function prose(body) {
       return block.startsWith('> ') ? `<blockquote>${block.slice(2)}</blockquote>` : paragraph(block);
     }
     if (block.figure) return figure(block.figure, block.narrow ? 'study-portrait' : '', {enlarge: block.enlarge});
+    if (block.documentLink) {
+      const [label, href] = block.documentLink;
+      return `<a class="study-document" href="${href}">${label} ↗</a>`;
+    }
+    if (block.metrics) return `<dl class="study-metrics">${block.metrics.map(([value,label]) =>
+      `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
     if (block.blocks) return `<div class="${block.group || ''}">
       ${maybe(block.heading, title => `<h3>${title}</h3>`)}${prose(block.blocks)}</div>`;
     if (block.projectLink) {
@@ -242,17 +264,24 @@ function renderProject() {
   const rows = (p.insights || []).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const demo = p.demo || p.preview;
   const studyClass = p.caseStudyClass ? `editorial-study ${p.caseStudyClass}` : p.editorial ? 'editorial-study nexus-portfolio' : p.roleItems ? 'editorial-study' : '';
+  const heroVideo = maybe(p.heroVideo, media => `<figure class="study-hero-video">
+    ${maybe(p.tags?.length, () => `<p class="mono">${p.tags.join(' · ')}</p>`)}
+    ${video(media.src, {...p, cover:media.poster}, 'gameplay', media)}
+    ${maybe(media.caption, caption => `<figcaption>${caption}</figcaption>`)}
+  </figure>`);
   return `<article class="${studyClass}"><a href="index.html#projects">← All work</a>
     <div class="project-heading">
     ${maybe(meta(p),m=>`<small>${m}</small>`)}<h1>${p.title}</h1>${maybe(p.tagline || p.summary,s=>`<p class="lead">${s}</p>`)}
     ${paragraph(p.deck || (p.roleItems ? p.summary : ''))}
     </div>
+    ${p.heroVideo?.afterFacts ? '' : heroVideo}
     ${maybe(p.heroFigure, img => `<div class="study-hero">${figure(img, '', {eager: Boolean(p.caseStudyClass)})}</div>`)}
     <div class="spread">${picture(p)}<div>
     ${p.facts?.length ? facts(p.facts) : maybe(p.contribution || p.role, role=>`<h2>My role</h2><p>${role}</p>`)}
-    ${maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`)}
+    ${!p.heroVideo ? maybe(p.tags?.length,()=>`<p class="mono">${p.tags.join(' · ')}</p>`) : ''}
     ${maybe(p.award,a=>`<mark>${a}</mark>`)}${links(p.links)}
     </div></div>
+    ${p.heroVideo?.afterFacts ? heroVideo : ''}
     ${maybe(p.roleItems?.length,()=>section('My Role',paragraph(p.roleIntro)+prose([{list:p.roleItems}])))}
     ${p.storyboardSection ? '' : storyboard(p)}
     ${section('Demo Video',maybe(demo,src=>video(src,p,'demo')))}
