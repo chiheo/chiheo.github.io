@@ -387,7 +387,7 @@ function renderCV(){
       <div class="cv-links"><a href="${S.cvPdf}" target="_blank" rel="noopener">Open PDF ↗</a>
       <a href="${S.cvPdf}" download>Download ↓</a>
       <a href="mailto:${S.email}">Email ↗</a></div></div>
-    ${showPdf ? `<iframe class="cv-pdf" src="${S.cvPdf}#toolbar=0&navpanes=0&view=FitH" title="CV of ${S.name}, PDF in Traditional Chinese"></iframe>`
+    ${showPdf ? `<iframe class="cv-pdf" src="${S.cvPdf}#toolbar=0&navpanes=0&view=FitH" title="CV of ${S.name}, PDF in English"></iframe>`
       : S.cvPages.map((src, i) => `<img class="cv-page" src="${src}" alt="Page ${i + 1} of the CV. The PDF link above has selectable text." width="1405" height="1988">`).join('')}
   </section>`;
 }
@@ -421,16 +421,22 @@ function setupNorthStar() {
   };
   if ('IntersectionObserver' in window) {
     let visible = false;
+    let firstHintPlayed = false;
+    let firstHintTimer;
+    const playHint = () => {
+      if (hovering || pinned || document.hidden || button.matches(':focus-visible')) return;
+      firstHintPlayed = true;
+      hinting = true;
+      update();
+      reset = setTimeout(stopHint, 2000);
+    };
     const sync = () => {
+      clearTimeout(firstHintTimer);
       clearInterval(interval);
       stopHint();
       if (!visible || reduced.matches) return;
-      interval = setInterval(() => {
-        if (hovering || pinned || document.hidden || button.matches(':focus-visible')) return;
-        hinting = true;
-        update();
-        reset = setTimeout(stopHint, 2000);
-      }, 10000);
+      if (!firstHintPlayed) firstHintTimer = setTimeout(playHint, 180);
+      interval = setInterval(playHint, 10000);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= .75;

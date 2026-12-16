@@ -1,6 +1,6 @@
 window.SITE = {
   name: "Yu-Yi Wei",
-  email: "melody.wei104@gmail.com", cv: "", // cv: leave empty so "CV" links open cv.html
+  email: "e94121193@gs.ncku.edu.tw", cv: "", // cv: leave empty so "CV" links open cv.html
   // The PDF shown on cv.html. cvPages are pictures of the same PDF for phones; redo them whenever the PDF changes.
   cvPdf: "assets/Yu-Yi_Wei_CV.pdf", cvPages: ["assets/cv-page-1.webp", "assets/cv-page-2.webp"],
   photo: "", photoAlt: "", awards: "", activities: "",
@@ -306,6 +306,7 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "ai-accessibility", title: "LifeTwin", status: "In Development",
+      award: "Special Award for AI for Social Good at the Sanhao AI Innovation Application Competition", awardInHeader: true,
       projectType: "Interdisciplinary Engineering & Interaction Design", cardLabel: "Home Care & Accessibility", startDate: "2026-11", endDate: "Present",
       caseStudyClass: "lifetwin-study",
       role: "Project Manager & Geometry Engine Developer",
