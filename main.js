@@ -18,8 +18,10 @@ const header = `<a class="skip" href="#main">Skip to content</a><header id="top"
 const featured = S.projects.filter(p => p.featured);
 const more = S.projects.filter(p => !p.featured);
 const ordered = [...featured, ...more];
+const emailActions = maybe(S.email, email => `<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${encodeURIComponent(email)}" target="_blank" rel="noopener noreferrer">Email ↗</a>
+  <span class="email-copy"><button type="button">Copy email</button><span role="status"></span></span>`);
 const contacts = `<div class="contacts">
-  ${maybe(S.email, email => `<a href="mailto:${email}">Email ↗</a>`)}
+  ${emailActions}
   ${maybe(S.cv || (page === 'home' ? 'cv.html' : ''), cv => `<a href="${cv}">CV ↗</a>`)}
   <a href="${S.github}">GitHub ↗</a>
 </div>`;
@@ -386,7 +388,7 @@ function renderCV(){
     <div class="cv-head"><h1 id="cv-title">CV</h1>
       <div class="cv-links"><a href="${S.cvPdf}" target="_blank" rel="noopener">Open PDF ↗</a>
       <a href="${S.cvPdf}" download>Download ↓</a>
-      <a href="mailto:${S.email}">Email ↗</a></div></div>
+      ${emailActions}</div></div>
     ${showPdf ? `<iframe class="cv-pdf" src="${S.cvPdf}#toolbar=0&navpanes=0&view=FitH" title="CV of ${S.name}, PDF in English"></iframe>`
       : S.cvPages.map((src, i) => `<img class="cv-page" src="${src}" alt="Page ${i + 1} of the CV. The PDF link above has selectable text." width="1405" height="1988">`).join('')}
   </section>`;
@@ -395,9 +397,22 @@ document.body.innerHTML = header + '<main id="main" tabindex="-1">' +
   (page==='project' ? renderProject() : page==='cv' ? renderCV() : renderHome()) +
   '</main>' + (page === 'home' ? `<footer id="contact" class="home-contact">
     <h2>Get in touch</h2><div>
-      ${maybe(S.email, email => `<a href="mailto:${email}">Email ↗</a>`)}
+      ${emailActions}
       <a href="${S.github}">GitHub ↗</a><a href="#top">Back to top ↑</a>
     </div></footer>` : `<footer id="contact"><a href="${S.github}">© ${S.name} · GitHub ↗</a><a href="#top">Back to top ↑</a></footer>`);
+
+document.querySelectorAll('.email-copy').forEach(control => {
+  const button = control.querySelector('button');
+  const status = control.querySelector('[role="status"]');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(S.email);
+      status.textContent = 'Copied!';
+    } catch {
+      status.textContent = S.email;
+    }
+  });
+});
 
 function setupNorthStar() {
   const button = document.querySelector('.north-flip');
