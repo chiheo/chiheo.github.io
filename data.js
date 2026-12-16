@@ -306,7 +306,7 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "ai-accessibility", title: "LifeTwin", status: "In Development",
-      award: "Special Award for AI for Social Good at the Sanhao AI Innovation Application Competition", awardInHeader: true,
+      award: "Special Award for AI for Social Good · the Sanhao AI Innovation Application Competition", awardInHeader: true,
       projectType: "Interdisciplinary Engineering & Interaction Design", cardLabel: "Home Care & Accessibility", startDate: "2026-11", endDate: "Present",
       caseStudyClass: "lifetwin-study",
       role: "Project Manager & Geometry Engine Developer",
