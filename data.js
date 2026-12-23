@@ -9,13 +9,12 @@ window.SITE = {
   major: "Engineering Science",
   homePortrait: "assets/chiheo_portrait.webp",
   homeAbout: [
-    "I'm a <b>fourth-year undergraduate student</b> in the Department of Engineering Science at <b>National Cheng Kung University (NCKU)</b>, Taiwan, expecting to graduate in June 2028.",
-    "My interdisciplinary engineering background allows me to explore ideas through both software and hardware. I enjoy building things, experimenting with unfamiliar technologies, and collaborating with people from different backgrounds.",
-    "My current interests lie in <b>Human-Computer Interaction (HCI), robotics, tangible interaction, and physical computing</b>. I'm particularly curious about how technology can create new ways for people to interact with the world.",
-    "I love learning through making, discovering unexpected possibilities, and occasionally stepping outside my comfort zone just to see what happens.",
+    "I'm a fourth-year undergraduate student in Engineering Science at National Cheng Kung University (NCKU), Taiwan, expecting to graduate in June 2028.",
+    "My interests lie in <b>Human-Computer Interaction (HCI)</b>, particularly tangible interaction and human-robot interaction. I'm also curious about how computational approaches can help us better understand and design interactions.",
+    "I enjoy learning through making, exploring unfamiliar ideas, and discovering unexpected possibilities along the way.",
     "Outside of engineering, I enjoy woodworking, a good cup of coffee, and conversations that introduce me to new perspectives."
   ],
-  // One-line positioning statement under the homepage greeting
+  homeStatement: "I'm curious about how we can make technology understand us, and how we come to understand it.",
   headline: "Exploring HCI and robotics through prototypes that move, sense, and respond.",
   intro: [
     "I love turning ideas into things people can touch, play with, and experience.",
@@ -46,6 +45,12 @@ window.SITE = {
     {
       featured: true,
       slug: "pizzalab", title: "Pizzalab", category: "VR game", status: "Completed",
+      homeStudy: {
+        label: "OpenHCI 2026",
+        question: "How might we make exercise feel less intimidating and more playful?",
+        method: "Our team conducted 19 semi-structured interviews about exercise habits and barriers. We designed a VR game that turns throwing pizzas into exercise and gives players personalized feedback after each round.",
+        role: "I conducted about half of the interviews, built an early Unity prototype, and helped develop the game and its feedback interface."
+      },
       projectType: "Workshop · OpenHCI", startDate: "2026-06", endDate: "2026-07", trailMonths: 0.75,
       caseStudyClass: "pizzalab-study",
       role: "User research & VR development",
@@ -79,7 +84,7 @@ window.SITE = {
         ]}]],
         ["Making Exercise Easier to Start", [
           "Through a literature review and 19 semi-structured interviews, we explored people's exercise habits, motivations, and barriers to participation. We found that wanting to exercise does not necessarily make it easy to start. Limited time, a lack of companionship, and concerns about one's abilities could discourage participation.",
-          "These insights inspired Pizzalab. Rather than emphasizing athletic performance, we wanted to make movement itself enjoyable and explore ways to lower the barrier to getting started.",
+          "With those concerns about ability in mind, we wanted to give players a reason to move without asking them to focus on athletic performance. In Pizzalab, throwing a pizza delivers an order, and ducking helps you avoid one flying back.",
           {figure: ["assets/pizzalab/Pizzalab_processphoto.webp", "Pizzalab teammates working together during the workshop", "Collaborating on research and design during the OpenHCI workshop."]}
         ]],
         ["Designing the Interaction", [
@@ -112,6 +117,12 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "plantpet", title: "PlantPet", category: "Robotics", status: "In progress",
+      homeStudy: {
+        label: "Robotics",
+        question: "Can a little clumsiness make a plant feel more alive?",
+        method: "We're building a robotic planter that seeks light and water. We're exploring how pauses, turns, and occasional circles might help people interpret what the plant needs.",
+        role: "Concept sketches, sensor prototyping, testing, and hardware integration."
+      },
       projectType: "Coursework · Robotics", cardLabel: "Robotics · In progress", startDate: "2026-09", endDate: "Present",
       role: "Concept, sensor circuits & hardware integration",
       summary: "A robotic planter designed to seek light and water, respond to human presence, and exhibit pet-like behaviors.",
@@ -142,6 +153,10 @@ window.SITE = {
           "When I started growing potted plants over the summer, I began to wonder: what if my plants could find sunlight, seek water when they were thirsty, and interact with me when I was around?",
           "Inspired by the companionship of pets, we wanted to create a robotic planter that combines a living, growing plant with autonomous behaviors."
         ]],
+        ["A Little Clumsy, by Design", [
+          "Rather than making PlantPet move as efficiently as possible, we wanted its movements to feel a little clumsy.",
+          "Pausing, turning, and occasionally moving in circles are part of our intended behavior design. We hope these behaviors allow people to understand its state through movement alone."
+        ]],
         ["My Role", [
           {list: [
             "Concept development and sketching",
@@ -149,10 +164,6 @@ window.SITE = {
             "Sensor testing and calibration",
             "Hardware integration"
           ]}
-        ]],
-        ["A Little Clumsy, by Design", [
-          "Rather than making PlantPet move as efficiently as possible, we wanted its movements to feel a little clumsy.",
-          "Pausing, turning, and occasionally moving in circles are part of our intended behavior design. We hope these behaviors allow people to understand its state through movement alone."
         ]],
         ["From Concept to Prototype", [
           "PlantPet consists of two interconnected systems: a mobile plant robot and a watering station. Together, they are designed to support autonomous movement, environmental sensing, and watering.",
@@ -166,6 +177,12 @@ window.SITE = {
     },
     {
       slug: "maze", title: "ML-Agents Maze", category: "Reinforcement learning", status: "Core Study Completed",
+      homeStudy: {
+        label: "Undergraduate Research",
+        question: "How much of a maze does an agent need to see?",
+        method: "We compared six ways for agents to sense their surroundings, trained them with and without curriculum learning, and evaluated 12 selected models on the same 200 unseen mazes.",
+        role: "Experimental design, sensor implementation, training automation, data analysis, and visualization."
+      },
       projectType: "Undergraduate Research Project", cardLabel: "Undergraduate research", startDate: "2026-01", endDate: "2026-09",
       caseStudyClass: "maze-study",
       cardCover: {cover: "assets/maze/maze_cover.webp", alt: "An overhead view of a Unity maze with the agent and a green goal"},
@@ -219,7 +236,7 @@ window.SITE = {
           ]},
           {heading: "Success Is Only Part of the Story", blocks: [
             "Curriculum learning improved navigation success for five of the six selected sensor models, but path efficiency declined for those five configurations. The best evaluated model reached a success rate of 59.5%, highlighting the remaining challenge of generalization. Only one selected model per condition was evaluated, so these results should not be interpreted as averages across all training runs.",
-            {figure: ["assets/maze/fig5_tradeoff.png", "Scatter plot of success rate against path efficiency, labelled by sensor and curriculum condition", "Success rate versus path efficiency for twelve selected models evaluated on the same 200 unseen mazes."], enlarge: true}
+            {figure: ["assets/maze/fig5_tradeoff.png", "Scatter plot of success rate against path efficiency, labelled by sensor and curriculum condition", "On the same 200 unseen mazes, five of six sensor configurations showed higher success but lower path efficiency with curriculum learning. Each point represents one selected model, not an average across runs."], enlarge: true}
           ]}
         ]],
         ["Beyond Basic Navigation", [
@@ -242,6 +259,12 @@ window.SITE = {
     {
       featured: true, preview: "", cover: "", alt: "",
       slug: "nexus", title: "neXus", category: "Physical interaction", status: "Completed",
+      homeStudy: {
+        label: "Interdisciplinary Collaboration",
+        question: "How can wind, mist, heat, light, and sound work together to shape a physical experience?",
+        method: "I worked with industrial design students to build five independently controlled sensory modules for a multisensory installation.",
+        role: "Component selection, circuit design, embedded programming, and hardware integration for the light, wind, and mist modules."
+      },
       projectType: "Interdisciplinary Collaboration", cardLabel: "Collaboration · Completed", startDate: "2026-03", endDate: "2026-05",
       role: "Sensors & web development",
       summary: "Our interdisciplinary team combined wind, mist, light, sound and heat in a multisensory installation.",

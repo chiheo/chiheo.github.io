@@ -1,26 +1,16 @@
 // Set to false to turn off the sliding sheets and keep everything else.
-const SLIDING_SHEETS = true;
+const SLIDING_SHEETS = false;
 // How hard a sheet rocks when it lands: 0 is none, 3 is gentle, 5 is strong.
 const SWAY = 3;
 // How far away a section starts pulling you in, as a share of the screen: 0.3 is gentle, 0.55 is strong.
 const PULL = 0.55;
 
-// Homepage only: marks the current section in the menu and draws each title's underline once.
+// Homepage only: mark the current section in the menu.
 if (document.body.dataset.page === 'home') {
   const bar = document.querySelector('header');
   const items = [...document.querySelectorAll('nav a[href^="#"]')]
     .map(link => ({link, section: document.querySelector(link.hash)}))
     .filter(item => item.section);
-
-  // Give the Journey title the same underline as Projects.
-  const journey = document.querySelector('#timeline-title');
-  if (journey && !journey.querySelector('.offset-title')) {
-    const stroke = document.createElement('span');
-    stroke.className = 'offset-title';
-    stroke.append(...journey.childNodes);
-    journey.append(stroke);
-  }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('draw-title');
 
   const update = () => {
     const line = bar.offsetHeight + innerHeight * 0.3;
@@ -30,7 +20,6 @@ if (document.body.dataset.page === 'home') {
     items.forEach(item => {
       if (item === current) item.link.setAttribute('aria-current', 'true');
       else item.link.removeAttribute('aria-current');
-      if (item.section.getBoundingClientRect().top < innerHeight * 0.55) item.section.classList.add('is-seen');
     });
   };
   addEventListener('scroll', update, {passive: true});

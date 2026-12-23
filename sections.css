@@ -1,4 +1,4 @@
-/* Section-to-section feel: sticky menu, full-width section colors, title highlight, page fade.
+/* Section-to-section feel: sticky menu, continuous background, title highlight, page fade.
    To undo everything, delete sections.css and sections.js and their lines in the three HTML files. */
 body[data-page="home"] {--bar:72px;--section-tint:#f2eee2}
 
@@ -21,28 +21,62 @@ body[data-page] nav a::after {
 body[data-page] nav a:is(:hover,[aria-current])::after {clip-path:inset(0)}
 html:has(body[data-page="home"]) {scroll-padding-top:72px}
 
-/* 2. Full-width section colors */
+
+/* A continuous page, with the same column edges throughout. */
 body[data-page="home"] .home-section {
-  margin:0;border:0;padding:56px 0 72px;scroll-margin-top:0;
+  margin:0;border-top:var(--rule);padding:52px 0 64px;scroll-margin-top:0;
 }
-body[data-page="home"] #projects {
-  background:var(--section-tint);box-shadow:0 0 0 100vmax var(--section-tint);clip-path:inset(0 -100vmax);
+.home-statement {
+  max-width:46ch;margin:0 0 20px;color:var(--ink);text-wrap:balance;
+  font-size:clamp(18px,1.55vw,22px);font-weight:700;line-height:1.4;
 }
-/* My Journey is one night sky: title, constellation, reflection and North Star share the same blue. */
-body[data-page="home"] #timeline {
-  color:var(--paper);background:var(--sky);box-shadow:0 0 0 100vmax var(--sky);clip-path:inset(0 -100vmax);
+#about .home-portrait::before {inset:10% 6% 4% 22%;border-radius:10px}
+#about .home-portrait img {width:82%;border-radius:10px}
+.home-section > h2 {font-size:clamp(32px,3.4vw,46px);margin:0}
+.home-featured {gap:0;margin-top:5px}
+.home-featured .home-project {
+  border:0;border-radius:0;box-shadow:none;align-items:center;gap:clamp(22px,4vw,52px);
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);padding:34px 0;
 }
-#timeline {--trail-halo:#ffffff4d}
-body[data-page="home"] .home-project {background:var(--paper)}
-
-/* 3. Soft underline under section titles, drawn once (titles stay visible without it) */
-.draw-title .offset-title::before {clip-path:inset(0 100% 0 0)}
-.draw-title .is-seen .offset-title::before {clip-path:inset(0)}
-
+.home-featured .home-project + .home-project {border-top:1px solid #deddd6}
+.home-featured .home-project img {height:auto;aspect-ratio:auto;border:0;border-radius:6px;background:none}
+.home-featured .home-project-copy {padding:0}
+.home-featured h3 {font-size:clamp(28px,2.6vw,36px)}
+.home-featured p {max-width:60ch;line-height:1.55}
+.home-featured .study-question {color:var(--ink);font-size:18px;font-weight:700;line-height:1.35;margin-bottom:8px}
+.home-featured .study-role {font-size:14px;margin:0}
+.study-role strong {display:inline;color:var(--ink);font-size:inherit;text-decoration:none;margin:0}
+.home-featured mark {margin-top:12px}
+@media(max-width:840px) {
+  .home-featured .home-project {grid-template-columns:1fr;padding:26px 0;gap:18px}
+  .home-featured p {max-width:none}
+}
+@media(max-width:740px) {
+  #about .home-portrait::before {inset:10px -8px -8px 18%}
+  #about .home-portrait img {width:100%}
+  .home-statement {clear:both;padding-top:8px}
+}
+#timeline {--sky-soft:var(--muted);--star-yellow:#bb8925;color:var(--ink)}
+#timeline .constellation {--star-yellow:#e8b94f;--now:#729bc6}
+#timeline .tone-yellow {--tone:#e8b94f;--band:#edc978}
+#timeline .tone-blue {--tone:#75acdf;--band:#95bde4}
+#timeline .tone-pink {--tone:#e88698;--band:#eba6b6}
+#timeline .tone-green {--tone:#63b7a1;--band:#90c9b1}
+#timeline .tone-lavender {--tone:#ab96d6;--band:#b8acda}
+#timeline :is(.sky-axis,.sky-grid,.sky-link) {stroke:#858c93}
+#timeline .sky-trail {stroke:var(--band);opacity:.42}
+#timeline .sky-me i {background:var(--now)}
+#timeline :is(.sky-me b,.tick-now) {color:#44698d}
+#timeline :is(.sky-north span,.north-intro,.north-flip,.node-label b,.shaped-notes p) {color:var(--ink)}
+#timeline :focus-visible {outline-color:var(--ink)}
+#timeline .node-note {border:1px solid #cecec6}
+#timeline .north-values::before {border-color:#afb2ac}
+#timeline .shaped-orbit-line,#shaped-arrow path {stroke:#bd923b;filter:none}
+#timeline .shaped-orbit-star {fill:#ae7816;filter:none}
+#timeline :is(.shaped-me,.north-star) {color:var(--ink);border-top:var(--rule);padding-top:36px}
 @media(prefers-reduced-motion:no-preference) {
   html:has(body[data-page="home"]) {scroll-behavior:smooth}
   body[data-page] nav a::after {transition:clip-path .3s ease-out}
-  .draw-title .is-seen .offset-title::before {transition:clip-path .7s .1s ease-out}
   /* 4. Soft fade between pages (browsers without support just load normally) */
   @view-transition {navigation:auto}
 }

@@ -32,7 +32,7 @@ function video(src,p,label,media = {}) {
     ${media.autoplayLoop ? 'muted' : ''} ${auto ? 'autoplay loop' : ''}
     ${maybe(p.cover,cover=>`poster="${cover}"`)} src="${src}"></video>`;
 }
-const projectOrder = ['plantpet', 'maze', 'pizzalab', 'nexus', 'ai-accessibility', 'medieval', 'woodworking'];
+const projectOrder = ['plantpet', 'pizzalab', 'maze', 'nexus', 'ai-accessibility', 'medieval', 'woodworking'];
 const homeProjects = projectOrder.map(slug => ordered.find(project => project.slug === slug)).filter(Boolean);
 const journeyFields = [
   {color:'yellow', label:'Robotics & Physical Interaction', projects:['plantpet', 'nexus']},
@@ -206,11 +206,12 @@ function renderHome() {
       <h1 id="about-title">WEI, YU-YI <span class="name-divider" aria-hidden="true">|</span> <span lang="zh-Hant">魏瑜儀</span></h1>
       <p class="home-handle">(chiheo)</p>
       <div class="home-bio-copy">${S.homeAbout.map(paragraph).join('')}</div>
+      <p class="home-statement">${S.homeStatement}</p>
       ${contacts}
     </div>
   </section>
   <section id="projects" class="home-section">
-    <h2><span class="offset-title">Selected Projects</span></h2>
+    <h2>Selected Work</h2>
     <div class="home-featured">${featuredHome.map((p,i) => projectCard(p, true, i > 0)).join('')}</div>
     ${moreHome.length ? `<h3 class="home-subhead">More projects</h3>
     <div class="home-projects home-more">${moreHome.map(p => projectCard(p, false, true)).join('')}</div>` : ''}
@@ -219,10 +220,10 @@ function renderHome() {
 }
 
 // Homepage: these get large cards; the rest go in the smaller "More projects" grid.
-const featuredSlugs = ['plantpet', 'pizzalab', 'nexus', 'maze'];
-const featuredHome = homeProjects.filter(p => featuredSlugs.includes(p.slug));
-const moreHome = homeProjects.filter(p => !featuredSlugs.includes(p.slug));
+const featuredHome = homeProjects.filter(p => p.homeStudy);
+const moreHome = homeProjects.filter(p => !p.homeStudy);
 function projectCard(p, large, lazy) {
+  const study = p.homeStudy;
   const media = thumbnail(p);
   const tone = journeyFields.find(field => field.projects.includes(p.slug))?.color || 'yellow';
   // Projects without an image get a tinted panel with the site's star motif, so the grid stays even.
@@ -231,10 +232,12 @@ function projectCard(p, large, lazy) {
   return `<a class="home-project${large ? ' is-featured' : ''}" href="${url(p)}">
     ${visual}
     <div class="home-project-copy">
-      <small>${p.cardLabel || [p.projectType, p.status].filter(Boolean).join(' · ')}</small>
+      <small>${study ? study.label + ' · ' + p.status : p.cardLabel || [p.projectType, p.status].filter(Boolean).join(' · ')}</small>
       <h3>${p.title} <span aria-hidden="true">↗</span></h3>
-      ${maybe(p.summary,s=>`<p>${s}</p>`)}
-      ${maybe(p.role,r=>`<b>${r}</b>`)}
+      ${study ? `<p class="study-question">${study.question}</p>
+        <p>${study.method}</p>
+        <p class="study-role"><strong>My role</strong> — ${study.role}</p>` :
+        paragraph(p.summary) + maybe(p.role,r=>`<b>${r}</b>`)}
       ${maybe(p.award,a=>`<mark>${a}</mark>`)}
     </div>
   </a>`;
